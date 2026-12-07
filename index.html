@@ -3,31 +3,48 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Explore mcctl, an open-source tool for running Minecraft Java Edition servers in Docker from the command line or a web console. The MiroLab homepage is under construction.">
-    <title>MiroLab · Open-source projects and mcctl</title>
+    <meta name="description" content="Explore Minecraft Server Manager, Tesla BLE KMP and Codex Discussion MCP, and get to know Roadmo, MiroLab’s Tesla driving app.">
+    <title>MiroLab · Open-source projects and apps</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-    <link rel="stylesheet" href="./assets/site.css?v=construction-2">
+    <link rel="stylesheet" href="./assets/site.css?v=projects-1">
   </head>
   <body>
-    <header class="site-header">
-      <div class="brand"><span class="cube" aria-hidden="true"></span> MiroLab</div>
-      <nav class="languages" aria-label="Choose a language">
-        <a href="./" lang="en" hreflang="en" aria-current="page">English</a>
-        <a href="./ko/" lang="ko" hreflang="ko">한국어</a>
-        <a href="./ja/" lang="ja" hreflang="ja">日本語</a>
-      </nav>
-    </header>
-    <main>
-      <div class="message">
-        <h1>Site under<br><strong>construction.</strong></h1>
-        <p>Our open-source project mcctl lets you run Minecraft Java Edition servers in Docker from the command line or a web console.</p>
-        <a class="project-link" href="./mcctl/">Go to mcctl <span aria-hidden="true">→</span></a>
+    <main class="ml-content">
+      <div class="ml-intro">
+        <h1>Open source <em>&amp; apps.</em></h1>
+        <p>Tools for Minecraft servers, Tesla vehicles and coding agents, built by MiroLab.</p>
       </div>
-      <div class="blocks" aria-hidden="true">
-        <span class="cube left"></span>
-        <span class="cube right"></span>
-        <span class="cube front"></span>
-        <span class="cube top"></span>
+      <div class="ml-grid" id="projects">
+        <article class="ml-card">
+          <img class="ml-photo" src="./assets/hero-world.webp" alt="">
+          <div class="ml-card-copy">
+            <h2>Minecraft Server Manager</h2>
+            <p>Run Minecraft Java Edition servers in Docker and manage them from a command line or web console.</p>
+            <div class="ml-actions"><a href="./mcctl/">Explore mcctl <span aria-hidden="true">→</span></a> <a href="https://github.com/smallmiro/minecraft-server-manager">View on GitHub <span aria-hidden="true">↗</span></a></div>
+          </div>
+        </article>
+        <article class="ml-card">
+          <img class="ml-photo road" src="./assets/roadmo/trip-report.webp" alt="">
+          <div class="ml-card-copy">
+            <h2>Roadmo</h2>
+            <p>A Tesla app that records your drives and brings trip history, statistics and reports into one place.</p>
+            <div class="ml-actions"><a href="./roadmo/">Explore Roadmo <span aria-hidden="true">→</span></a></div>
+          </div>
+        </article>
+        <article class="ml-card ml-small">
+          <div class="ml-card-copy">
+            <h2>Tesla BLE KMP</h2>
+            <p>Connect an Android or iOS app directly to a Tesla over Bluetooth Low Energy with this Kotlin Multiplatform library.</p>
+            <div class="ml-actions"><a href="https://github.com/smallmiro/tesla-ble-kmp">View on GitHub <span aria-hidden="true">↗</span></a></div>
+          </div>
+        </article>
+        <article class="ml-card ml-small">
+          <div class="ml-card-copy">
+            <h2>Codex Discussion MCP</h2>
+            <p>Let coding agents consult Codex through a local MCP server and carry a discussion across turns.</p>
+            <div class="ml-actions"><a href="https://github.com/smallmiro/codex-discussion-mcp">View on GitHub <span aria-hidden="true">↗</span></a></div>
+          </div>
+        </article>
       </div>
     </main>
   </body>

@@ -14,7 +14,9 @@ MiroLab은 GitHub Pages에서 운영하는 정적 홈페이지다. **기본 표�
 
 ## 디자인과 프로젝트 구조
 
-공사 중 화면에는 MiroLab 로고, 공사 안내, 언어 선택기와 mcctl 이동 버튼 하나를 둔다. 세 언어에 같은 `assets/site.css`를 사용한다. 어두운 배경과 초록색 큐브를 유지하고, 모바일에서는 안내와 버튼을 우선한다. HTML과 CSS는 공백 두 칸, Python은 네 칸으로 들여쓴다. 링크와 에셋에는 상대 경로를 사용한다.
+홈은 Minecraft Server Manager, Tesla BLE KMP, Codex Discussion MCP와 테슬라 앱 Roadmo를 소개한다. mcctl과 Roadmo는 같은 언어의 내부 상세 페이지로 연결하고 나머지 프로젝트는 GitHub 저장소로 연결한다. Roadmo 본문은 `roadmo/`, 이미지는 `assets/roadmo/`에 둔다.
+
+헤더·주 메뉴·푸터는 `templates/site-header.html`, `templates/site-footer.html`과 `scripts/site_layout.py`에서 관리한다. `assets/layout.css`는 공통 스타일, `assets/layout.js`는 메뉴의 키보드 및 닫기 동작을 담당한다. 새 페이지는 언어별 본문을 추가하고 빌더의 `LOCAL_SECTIONS`에 등록해 레이아웃·언어 링크·사이트맵을 함께 생성한다. HTML과 CSS는 공백 두 칸, Python은 네 칸으로 들여쓴다.
 
 mcctl 콘텐츠는 원본 저장소의 `website/`에서 수정한다. `_sources/minecraft-server-manager`는 Git 서브모듈이다. `scripts/build_site.py`가 원본 빌더를 사용해 세 언어의 정적 HTML을 `_site/mcctl/`에 생성한다. [mcctl 원본](https://github.com/smallmiro/minecraft-server-manager/tree/main/website)
 

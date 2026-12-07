@@ -74,7 +74,7 @@ class HomepageTests(unittest.TestCase):
                 parser.close()
                 self.assertEqual(dict(parser.elements)["html"]["lang"], lang)
                 anchors = [attrs for tag, attrs in parser.elements if tag == "a"]
-                current = [a["hreflang"] for a in anchors if a.get("aria-current") == "page"]
+                current = [a["hreflang"] for a in anchors if "hreflang" in a and a.get("aria-current") == "page"]
                 self.assertEqual(current, [lang])
                 for base in SITE_URLS:
                     location = base + path
@@ -82,7 +82,44 @@ class HomepageTests(unittest.TestCase):
                                 for a in anchors if "hreflang" in a}
                     self.assertEqual(switches, {key: base + dest for key, dest in home.items()})
                     actions = [urljoin(location, a["href"]) for a in anchors if "hreflang" not in a]
-                    self.assertEqual(actions, [base + project[lang]])
+                    self.assertIn(base + project[lang], actions)
+                    self.assertIn(base + "roadmo/" + path, actions)
+                    for slug in ("minecraft-server-manager", "tesla-ble-kmp", "codex-discussion-mcp"):
+                        self.assertIn("https://github.com/smallmiro/" + slug, actions)
+
+    def test_shared_layout_and_language_routes(self):
+        languages = {"en": "", "ko": "ko/", "ja": "ja/"}
+        base = "https://smallmiro.github.io/www/"
+        for section in ("", "roadmo/", "mcctl/"):
+            for lang, path in languages.items():
+                with self.subTest(section=section, lang=lang):
+                    contents = (self.site / section / path / "index.html").read_text(encoding="utf-8")
+                    parser = HomepageParser()
+                    parser.feed(contents)
+                    for tag, klass in (("header", "ml-header"), ("footer", "ml-footer")):
+                        self.assertEqual([a.get("class") for t, a in parser.elements if t == tag], [klass])
+                    self.assertEqual(sum(t == "nav" and a.get("class") == "ml-gnb" for t, a in parser.elements), 1)
+                    self.assertEqual(sum(a.get("id") == "ml-content" for _, a in parser.elements), 1)
+                    url = base + section + path
+                    switches = [(a["hreflang"], urljoin(url, a["href"])) for t, a in parser.elements
+                                if t == "a" and "hreflang" in a]
+                    self.assertCountEqual(switches, [(code, base + section + p) for code, p in languages.items()])
+                    for _, attrs in parser.elements:
+                        for key in ("src", "href"):
+                            if key not in attrs:
+                                continue
+                            target = urlsplit(urljoin(url, attrs[key]))
+                            if target.netloc == "smallmiro.github.io":
+                                self.assertTrue(target.path.startswith("/www/"), target)
+                                file = self.site / unquote(target.path.removeprefix("/www/"))
+                                self.assertTrue((file / "index.html" if file.is_dir() else file).is_file(), file)
+                    if section == "roadmo/":
+                        self.assertIn("trip-report.webp", contents)
+                        self.assertIn(f'({url.replace(base, "https://www.mirolab.dev/")})',
+                                      (self.site / "llms.txt").read_text())
+                    if section == "mcctl/":
+                        self.assertIn('href="#commands"', contents)
+                        self.assertIn('/blob/main/LICENSE', contents)
 
     def test_search_metadata_matches_translated_content(self):
         base = "https://www.mirolab.dev/"
@@ -118,13 +155,16 @@ class HomepageTests(unittest.TestCase):
                 self.assertIn(f'({base}mcctl/{path})', guide)
                 project = (self.site / "mcctl" / path / "index.html").read_text(encoding="utf-8")
                 project_graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', project, re.S)[1])
-                self.assertIn(webpage["mentions"]["@id"], [n["@id"] for n in project_graph["@graph"]])
+                mentioned = [entry["@id"] for entry in webpage["mentions"]]
+                self.assertIn(base + "mcctl/#software", mentioned)
+                self.assertIn(base + "mcctl/#software", [n["@id"] for n in project_graph["@graph"]])
+                self.assertIn(base + "roadmo/" + path + "#webpage", mentioned)
 
     def test_analytics_loads_once_per_content_page(self):
         container = "https://www.googletagmanager.com/gtm.js?id=GTM-WCM6VPFN"
         upstream = (SOURCE / "website/index.html").read_text(encoding="utf-8").split("</head>", 1)[0]
         project_tags = re.findall(r"gtag\('config', '[^']+'\)", upstream)
-        for prefix in ("", "mcctl/"):
+        for prefix in ("", "mcctl/", "roadmo/"):
             for language in ("", "ko/", "ja/"):
                 with self.subTest(prefix=prefix, language=language):
                     page = (self.site / prefix / language / "index.html").read_text(encoding="utf-8")
@@ -135,7 +175,7 @@ class HomepageTests(unittest.TestCase):
                     self.assertEqual(len(loaders), 1)
                     self.assertIn("async", loaders[0])
                     self.assertLess(head.index("event: 'gtm.js'"), head.index(container))
-                    if prefix:
+                    if prefix == "mcctl/":
                         for project_tag in project_tags:
                             self.assertIn(project_tag, head)
         redirect = (self.site / "en/index.html").read_text(encoding="utf-8")
@@ -164,7 +204,7 @@ class HomepageTests(unittest.TestCase):
                     if target.netloc != urlsplit(base).netloc:
                         continue
                     with self.subTest(page=location, url=url):
-                        prefix = urlsplit(base).path + "mcctl/"
+                        prefix = urlsplit(base).path
                         self.assertTrue(target.path.startswith(prefix))
-                        file = self.site / "mcctl" / unquote(target.path[len(prefix):])
+                        file = self.site / unquote(target.path[len(prefix):])
                         self.assertTrue(file.exists(), file)
