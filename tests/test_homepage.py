@@ -63,9 +63,27 @@ class HomepageTests(unittest.TestCase):
             if tag == "a" and href.startswith("#"):
                 self.assertIn(href[1:], ids)
 
+    def test_homepage_languages_and_project_links(self):
+        home = {"ko": "", "en": "en/", "ja": "ja/"}
+        project = {"ko": "mcctl/ko/", "en": "mcctl/", "ja": "mcctl/ja/"}
+        for lang, path in home.items():
+            with self.subTest(lang=lang):
+                parser = HomepageParser()
+                parser.feed((self.site / path / "index.html").read_text(encoding="utf-8"))
+                parser.close()
+                self.assertEqual(dict(parser.elements)["html"]["lang"], lang)
+                anchors = [attrs for tag, attrs in parser.elements if tag == "a"]
+                current = [a["hreflang"] for a in anchors if a.get("aria-current") == "page"]
+                self.assertEqual(current, [lang])
+                for base in SITE_URLS:
+                    location = base + path
+                    switches = {a["hreflang"]: urljoin(location, a["href"])
+                                for a in anchors if "hreflang" in a}
+                    self.assertEqual(switches, {key: base + dest for key, dest in home.items()})
+                    actions = [urljoin(location, a["href"]) for a in anchors if "hreflang" not in a]
+                    self.assertEqual(actions, [base + project[lang]])
+
     def test_mcctl_renders_native_language_pages(self):
-        links = [attrs.get("href") for tag, attrs in self.elements if tag == "a"]
-        self.assertIn("./mcctl/", links)
         languages = {"en": "", "ko": "ko/", "ja": "ja/"}
         for lang, path in languages.items():
             page = (self.site / "mcctl" / path / "index.html").read_text(encoding="utf-8")
