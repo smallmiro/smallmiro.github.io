@@ -3,25 +3,77 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Use Roadmo on iPhone to check your Tesla over Bluetooth and record trips automatically. Review distance, driving time and energy estimates, or view synced trips on iPad.">
-    <title>Roadmo · Tesla Bluetooth controls and trip log for iPhone | MiroLab</title>
+    <meta name="description" content="Roadmo brings Tesla controls, Kakao Navi and automatic trip records to iPhone. The TestFlight beta is for South Korea only and requires iOS 27.2 or later.">
+    <title>Roadmo · Tesla driving companion | MiroLab</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../assets/site.css?v=projects-1">
-    <link rel="stylesheet" href="../assets/roadmo/pages.css?v=1">
+    <link rel="stylesheet" href="../assets/roadmo/pages.css?v=2">
   </head>
   <body>
-    <main class="ml-content">
-      <div class="ml-road-intro">
-        <h1>Roadmo</h1>
-        <p>Connect your iPhone to your Tesla over Bluetooth to see battery, range and lock status. Turn on automatic trip recording to review your drives and reports. With iCloud sync, you can also read your trip history on iPad.</p>
+    <main class="ml-content road-landing">
+      <div class="road-hero">
+        <div class="road-hero-copy">
+          <h1>Roadmo</h1>
+          <p class="road-tagline">Tesla controls, navigation, and trip history</p>
+          <dl class="road-availability">
+            <div>
+              <dt>TestFlight beta</dt>
+              <dd>Testing is currently limited to South Korea. Roadmo has yet to launch on the App Store.</dd>
+            </div>
+            <div>
+              <dt>iOS 27.2 or later</dt>
+              <dd>Roadmo requires this version for its integration with Apple’s on-device Foundation Models, which select trip report highlights on devices with Apple Intelligence enabled.</dd>
+            </div>
+          </dl>
+        </div>
+        <figure class="road-figure road-cockpit">
+          <img src="../assets/roadmo/driving-cockpit.webp" width="960" height="1420" alt="An iPhone showing the driving dashboard above the steering wheel of a Tesla." fetchpriority="high">
+          <figcaption>Illustration of Roadmo in the driver’s seat</figcaption>
+        </figure>
       </div>
-      <a href="../assets/roadmo/trip-report.webp"><img class="ml-road-cover" width="1600" height="900" src="../assets/roadmo/trip-report.webp" alt="Roadmo’s trip report shows the number of drives, distance, duration and estimated energy consumption over a mountain road illustration."></a>
-      <div class="ml-stats">
-        <section class="ml-stat"><h2>Trip history</h2><p>Keep a record of each drive and review the number of trips and total distance for a period.</p></section>
-        <section class="ml-stat"><h2>Driving reports</h2><p>Review time on the road and estimated energy consumption per 100 km alongside total distance.</p></section>
+
+      <div class="road-features">
+        <section class="road-navigation">
+          <h2>Navigation and driving data at a glance</h2>
+          <p>The landscape iPhone dashboard shows speed, power use and battery level alongside turn-by-turn directions from Kakao Navi. Driving alerts can appear even when you haven’t set a destination.</p>
+          <figure class="road-figure">
+            <img src="../assets/roadmo/driving-dashboard.webp" width="1440" height="663" alt="Roadmo’s landscape dashboard with a map, upcoming turn, speed, power use and road alerts." loading="lazy">
+            <figcaption>Driving dashboard with sample data</figcaption>
+          </figure>
+        </section>
+
+        <section class="road-vehicle">
+          <div>
+            <h2>Control your Tesla nearby</h2>
+            <p>Pair your iPhone as a phone key to check battery level, estimated range and lock status. With the car parked nearby, you can lock or unlock it and open the trunk or frunk.</p>
+            <p>Roadmo uses Teslable, the iOS library from Tesla BLE KMP, to connect over Bluetooth Low Energy.</p>
+            <a class="road-library" href="https://github.com/smallmiro/tesla-ble-kmp/releases">Tesla BLE KMP releases <span aria-hidden="true">↗</span></a>
+          </div>
+          <figure class="road-figure">
+            <img src="../assets/roadmo/vehicle-controls.webp" width="600" height="1305" alt="Roadmo’s vehicle screen with battery, range, lock, door, trunk and frunk tiles." loading="lazy">
+            <figcaption>Vehicle controls with sample data</figcaption>
+          </figure>
+        </section>
+
+        <section class="road-reports">
+          <div>
+            <h2>Trip history and driving reports</h2>
+            <p>Automatic recording saves your trips. Review routes, distance, driving time and estimated energy use per 100 km. See totals for the period you select and use iCloud to view your trip history on iPad.</p>
+          </div>
+          <figure class="road-figure">
+            <img src="../assets/roadmo/trip-report.webp" width="1600" height="900" alt="A Roadmo report illustration showing trip count, distance, time and estimated energy use above a Tesla driving through the mountains." loading="lazy">
+            <figcaption>Illustration of a period report</figcaption>
+          </figure>
+        </section>
       </div>
-      <nav class="ml-actions" aria-label="Roadmo support and privacy"><a href="support/">Support <span aria-hidden="true">→</span></a><a href="privacy/">Privacy Policy <span aria-hidden="true">→</span></a></nav>
-      <a class="ml-return" href="../#projects">All MiroLab projects <span aria-hidden="true">→</span></a>
+
+      <div class="road-links">
+        <nav class="ml-actions" aria-label="Roadmo support and privacy">
+          <a href="support/">Support <span aria-hidden="true">→</span></a>
+          <a href="privacy/">Privacy Policy <span aria-hidden="true">→</span></a>
+        </nav>
+        <a class="ml-return" href="../#projects">All MiroLab projects <span aria-hidden="true">→</span></a>
+      </div>
     </main>
   </body>
 </html>
