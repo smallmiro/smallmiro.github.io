@@ -26,7 +26,7 @@ def build_site(output):
         raise SystemExit("Initialize the mcctl source with: git submodule update --init")
 
     output.mkdir()
-    for asset in ("index.html", "en/index.html", "ja/index.html", "favicon.svg"):
+    for asset in ("index.html", "en/index.html", "ko/index.html", "ja/index.html", "favicon.svg"):
         destination = output / asset
         destination.parent.mkdir(exist_ok=True)
         shutil.copy2(ROOT / asset, destination)

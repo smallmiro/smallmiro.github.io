@@ -64,7 +64,7 @@ class HomepageTests(unittest.TestCase):
                 self.assertIn(href[1:], ids)
 
     def test_homepage_languages_and_project_links(self):
-        home = {"ko": "", "en": "en/", "ja": "ja/"}
+        home = {"en": "", "ko": "ko/", "ja": "ja/"}
         project = {"ko": "mcctl/ko/", "en": "mcctl/", "ja": "mcctl/ja/"}
         for lang, path in home.items():
             with self.subTest(lang=lang):
