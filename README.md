@@ -21,6 +21,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 운영 도메인은 `www.mirolab.dev`입니다. GitHub Pages의 도메인 이름은 루트의 `CNAME`에 두고, Cloudflare의 `www` CNAME 레코드는 `smallmiro.github.io`를 가리키도록 설정합니다. 이 레코드는 DNS only 모드를 사용합니다.
 
+## mcctl 프로젝트 페이지
+
+`/mcctl/`은 공식 사이트 `https://mcctl.mirolab.dev/`를 전체 화면 프레임으로 표시합니다. 콘텐츠는 [원본 저장소의 website 디렉터리](https://github.com/smallmiro/minecraft-server-manager/tree/main/website)에서 관리합니다. 원본의 `main` 배포가 완료되면 이 경로에서도 같은 버전이 열립니다.
+
 ## 디자인 출처
 
 스타일과 레이아웃을 Minecraft Server Manager의 홈페이지에서 가져와 MiroLab의 한국어 소개에 맞췄습니다. 큐브 아이콘, BlueMap 월드 렌더링과 웹 콘솔 스크린샷은 같은 버전의 원본 에셋입니다. [원본 디자인](https://github.com/smallmiro/minecraft-server-manager/tree/3208b569deedb89283634f1d684d98971c704ab8/website) · [Apache 2.0 라이선스](assets/LICENSE.txt)

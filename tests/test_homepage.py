@@ -55,3 +55,13 @@ class HomepageTests(unittest.TestCase):
             href = attrs.get("href", "")
             if tag == "a" and href.startswith("#"):
                 self.assertIn(href[1:], ids)
+
+    def test_project_entry_displays_the_published_mcctl_site(self):
+        links = [attrs.get("href") for tag, attrs in self.elements if tag == "a"]
+        self.assertIn("./mcctl/", links)
+        entry = HomepageParser()
+        entry.feed((ROOT / "mcctl/index.html").read_text(encoding="utf-8"))
+        entry.close()
+        frames = [attrs for tag, attrs in entry.elements if tag == "iframe"]
+        self.assertEqual([frame.get("src") for frame in frames], ["https://mcctl.mirolab.dev/"])
+        self.assertTrue(frames[0].get("title"))
