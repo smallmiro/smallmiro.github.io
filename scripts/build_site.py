@@ -125,7 +125,11 @@ def write_sitemaps(output, base_url):
     index = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
     (output / "sitemap.xml").write_text(index.replace(PUBLIC_URL, base_url), encoding="utf-8")
     (output / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\n\nSitemap: {base_url}sitemap.xml\n", encoding="utf-8"
+        "User-agent: *\n"
+        "Content-Signal: search=yes, ai-input=yes, ai-train=yes\n"
+        "Allow: /\n\n"
+        f"Sitemap: {base_url}sitemap.xml\n",
+        encoding="utf-8",
     )
 
     xhtml = "http://www.w3.org/1999/xhtml"

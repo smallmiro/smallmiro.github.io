@@ -21,7 +21,12 @@ class SitemapTests(unittest.TestCase):
                 self.assertEqual(index.getroot().tag, "{%s}sitemapindex" % NS["s"])
                 children = [node.text for node in index.findall("s:sitemap/s:loc", NS)]
                 self.assertEqual(children, [base + "homepage-sitemap.xml", base + "mcctl/sitemap.xml"])
-                self.assertIn("Sitemap: " + base + "sitemap.xml", (site / "robots.txt").read_text().splitlines())
+                robots = (site / "robots.txt").read_text(encoding="utf-8")
+                wildcard_group = robots.split("\n\n", 1)[0].splitlines()
+                self.assertEqual(wildcard_group[0], "User-agent: *")
+                self.assertIn("Content-Signal: search=yes, ai-input=yes, ai-train=yes", wildcard_group)
+                self.assertIn("Allow: /", wildcard_group)
+                self.assertIn("Sitemap: " + base + "sitemap.xml", robots.splitlines())
                 home = ET.parse(site / "homepage-sitemap.xml")
                 languages = {"en": base, "ko": base + "ko/", "ja": base + "ja/"}
                 roadmo = {lang: url.replace(base, base + "roadmo/", 1) for lang, url in languages.items()}
