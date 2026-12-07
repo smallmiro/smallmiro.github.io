@@ -98,6 +98,18 @@ class HomepageTests(unittest.TestCase):
                     parser.feed(contents)
                     for tag, klass in (("header", "ml-header"), ("footer", "ml-footer")):
                         self.assertEqual([a.get("class") for t, a in parser.elements if t == tag], [klass])
+                    header = contents.split('<header class="ml-header">', 1)[1].split("</header>", 1)[0]
+                    footer = contents.split('<footer class="ml-footer">', 1)[1].split("</footer>", 1)[0]
+                    self.assertEqual(header.count('class="ml-flag"'), 3)
+                    self.assertNotRegex(header + footer, r'class="ml-brand"[^>]*>\s*<(?:img|svg)')
+                    self.assertIn("© 2026 MiroLab", footer)
+                    self.assertIn('href="https://www.mirolab.dev/">mirolab.dev</a>', footer)
+                    footer_parser = HomepageParser()
+                    footer_parser.feed(footer)
+                    footer_urls = {urljoin(base + section + path, a["href"])
+                                   for tag, a in footer_parser.elements if tag == "a"}
+                    self.assertTrue({base + "sitemap.xml", base + path, base + "roadmo/" + path,
+                                     base + "mcctl/" + path} <= footer_urls)
                     self.assertEqual(sum(t == "nav" and a.get("class") == "ml-gnb" for t, a in parser.elements), 1)
                     self.assertEqual(sum(a.get("id") == "ml-content" for _, a in parser.elements), 1)
                     url = base + section + path
@@ -118,8 +130,11 @@ class HomepageTests(unittest.TestCase):
                         self.assertIn(f'({url.replace(base, "https://www.mirolab.dev/")})',
                                       (self.site / "llms.txt").read_text())
                     if section == "mcctl/":
-                        self.assertIn('href="#commands"', contents)
-                        self.assertIn('/blob/main/LICENSE', contents)
+                        for anchor in ("features", "console", "commands", "faq", "about"):
+                            self.assertIn(f'href="#{anchor}"', header)
+                        self.assertIn("data-version", header)
+                        self.assertIn("/blob/main/LICENSE", footer)
+                        self.assertIn("github.com/itzg/mc-router", footer)
 
     def test_exported_mcctl_layout_works_standalone(self):
         bundle = json.loads((self.site / "assets/mcctl-layout.json").read_text())
