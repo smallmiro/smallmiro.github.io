@@ -24,3 +24,5 @@ Run from the repository root. For a verification-only request, get the latest su
    ```
 
 Report the PR, merge revision, Pages run, and verified URL. If HTTPS or DNS is pending, report the successful GitHub deployment and the outstanding public check separately.
+
+If PR creation is unavailable and the user requested a production release, check the repository's branch rules. Where direct merges are allowed, verify **Check homepage** passed for the exact `develop` SHA, update local `main` with `git pull --ff-only origin main`, and merge that SHA with `git merge --no-ff <tested-sha>`. Test the merged tree and push normally to `origin main`. Use the resulting merge SHA in steps 4 and 5. If branch protection requires a PR, report the permission needed.
