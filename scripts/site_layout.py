@@ -3,12 +3,15 @@ import json
 import posixpath
 import re
 from html import escape
+from hashlib import sha256
 from pathlib import Path
 from string import Template
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
 HEADER = Template((TEMPLATES / "site-header.html").read_text(encoding="utf-8"))
 FOOTER = Template((TEMPLATES / "site-footer.html").read_text(encoding="utf-8"))
+ASSETS = TEMPLATES.parent / "assets"
+LAYOUT_CSS = "layout.css?v=" + sha256((ASSETS / "layout.css").read_bytes()).hexdigest()[:12]
 HOME_PATHS = {"en": "", "ko": "ko/", "ja": "ja/"}
 LANGUAGE_NAMES = {"en": "English", "ko": "한국어", "ja": "日本語"}
 FLAGS = {lang: (TEMPLATES / "flags" / f"{lang}.svg").read_text().strip() for lang in LANGUAGE_NAMES}
@@ -87,10 +90,9 @@ def export_mcctl_layout(destination, site_url):
         project_root = posixpath.relpath(".", path or ".")
         header, footer = navigation("mcctl/", lang, site_url.rstrip("/"), project_root)
         pages[lang] = {"header": header, "footer": footer}
-    assets = TEMPLATES.parent / "assets"
     package = {"version": 1, "pages": pages,
-               "css": (assets / "layout.css").read_text(encoding="utf-8"),
-               "js": (assets / "layout.js").read_text(encoding="utf-8")}
+               "css": (ASSETS / "layout.css").read_text(encoding="utf-8"),
+               "js": (ASSETS / "layout.js").read_text(encoding="utf-8")}
     destination.write_text(json.dumps(package, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
@@ -99,7 +101,7 @@ def render_layout(page, section, lang):
     root = posixpath.relpath(".", section + HOME_PATHS[lang] or ".")
     language_root = (root + "/" + section).rstrip("/")
     header, footer = navigation(section, lang, root, language_root)
-    assets = (f'<link rel="stylesheet" href="{root}/assets/layout.css">\n'
+    assets = (f'<link rel="stylesheet" href="{root}/assets/{LAYOUT_CSS}">\n'
               f'<script defer src="{root}/assets/layout.js"></script>\n')
     return (page.replace("</head>", assets + "</head>", 1)
             .replace("<body>", "<body>\n" + header, 1)
