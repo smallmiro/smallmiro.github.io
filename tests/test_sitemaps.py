@@ -12,11 +12,11 @@ class SitemapTests(unittest.TestCase):
     def test_sitemap_index_and_pages_for_each_deployment(self):
         upstream = ET.parse(SOURCE / "website/sitemap.xml")
         upstream_urls = [node.text for node in upstream.findall("s:url/s:loc", NS)]
-        for base in ("https://www.mirolab.dev/", "https://smallmiro.github.io/",
-                     "https://smallmiro.github.io/www/"):
-            with self.subTest(base=base), tempfile.TemporaryDirectory() as folder:
+        base = "https://www.mirolab.dev/"
+        for deployment in (base, "https://smallmiro.github.io/", "https://smallmiro.github.io/www/"):
+            with self.subTest(deployment=deployment), tempfile.TemporaryDirectory() as folder:
                 site = Path(folder) / "site"
-                build_site(site, base)
+                build_site(site, deployment)
                 index = ET.parse(site / "sitemap.xml")
                 self.assertEqual(index.getroot().tag, "{%s}sitemapindex" % NS["s"])
                 children = [node.text for node in index.findall("s:sitemap/s:loc", NS)]
