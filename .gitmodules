@@ -1,0 +1,5 @@
+[submodule "_sources/minecraft-server-manager"]
+	path = _sources/minecraft-server-manager
+	url = https://github.com/smallmiro/minecraft-server-manager.git
+	branch = main
+	shallow = true
