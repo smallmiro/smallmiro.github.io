@@ -3,14 +3,23 @@ import json
 import posixpath
 import re
 from html import escape
+from hashlib import sha256
 from pathlib import Path
 from string import Template
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
 HEADER = Template((TEMPLATES / "site-header.html").read_text(encoding="utf-8"))
 FOOTER = Template((TEMPLATES / "site-footer.html").read_text(encoding="utf-8"))
+ASSETS = TEMPLATES.parent / "assets"
+LAYOUT_CSS = "layout.css?v=" + sha256((ASSETS / "layout.css").read_bytes()).hexdigest()[:12]
 HOME_PATHS = {"en": "", "ko": "ko/", "ja": "ja/"}
 LANGUAGE_NAMES = {"en": "English", "ko": "한국어", "ja": "日本語"}
+FLAGS = {lang: (TEMPLATES / "flags" / f"{lang}.svg").read_text().strip() for lang in LANGUAGE_NAMES}
+DIRECTORY = {
+    "en": ("Site", "Resources", "Sitemap"),
+    "ko": ("사이트", "자료", "사이트맵"),
+    "ja": ("サイト", "リソース", "サイトマップ"),
+}
 LABELS = {
     "en": ("Home", "Open source", "Main navigation", "Choose a language", "Skip to content", "Project resources"),
     "ko": ("홈", "오픈소스", "주 메뉴", "언어 선택", "본문으로 건너뛰기", "프로젝트 자료"),
@@ -24,7 +33,7 @@ PROJECTS = {
 }
 
 
-def navigation(section, lang, root, language_root, *, logo_root=None):
+def navigation(section, lang, root, language_root):
     def url(directory):
         return root + "/" + directory
 
@@ -35,7 +44,7 @@ def navigation(section, lang, root, language_root, *, logo_root=None):
         dest = language_root + "/" + HOME_PATHS[code]
         language_links.append(
             f'<a lang="{code}" hreflang="{code}" data-set-lang="{code}" href="{dest}"'
-            f'{current if code == lang else ""}>{label}</a>'
+            f' aria-label="{label}"{current if code == lang else ""}>{FLAGS[code]}<span>{label}</span></a>'
         )
     project_links = []
     for slug, name in PROJECTS.items():
@@ -47,14 +56,30 @@ def navigation(section, lang, root, language_root, *, logo_root=None):
         arrow = "" if local else ' <span aria-hidden="true">↗</span>'
         project_links.append(f'<a href="{dest}"{mark}>{escape(name)}{arrow}</a>')
     home = url(HOME_PATHS[lang])
+    home_current = current if not section else ""
+    home_link = f'<a href="{home}"{home_current}>{home_label}</a>'
+    roadmo_current = current if section == "roadmo/" else ""
+    roadmo_name = "로드모" if lang == "ko" else "Roadmo"
+    roadmo = url("roadmo/" + HOME_PATHS[lang])
+    roadmo_link = f'<a href="{roadmo}"{roadmo_current}>{roadmo_name}</a>'
+    brand = f'<a class="ml-brand" href="{home}">MiroLab</a>'
+    projects = "".join(project_links)
+    is_project = section == "mcctl/"
     header = HEADER.substitute(
-        root=logo_root or root, home=home, home_label=home_label, home_current=current if not section else "",
-        projects_label=projects_label, nav_label=nav_label, language_label=lang_label, skip=skip,
-        roadmo=url("roadmo/" + HOME_PATHS[lang]), roadmo_current=current if section == "roadmo/" else "",
-        roadmo_label="로드모" if lang == "ko" else "Roadmo",
-        languages="".join(language_links), project_links="".join(project_links),
+        nav_label=nav_label, skip=skip, language_label=lang_label, languages="".join(language_links),
+        leading_links="" if is_project else brand + home_link,
+        menu_label="MiroLab" if is_project else projects_label,
+        menu_links=home_link + projects + roadmo_link if is_project else projects,
+        trailing_links="" if is_project else roadmo_link,
+        project_nav="<!-- mcctl-nav -->" if is_project else "",
     )
-    footer = FOOTER.substitute(root=logo_root or root, home=home)
+    site_label, resources_label, sitemap_label = DIRECTORY[lang]
+    footer = FOOTER.substitute(
+        home=home, site_label=site_label, site_links=home_link + roadmo_link,
+        projects_label=projects_label, project_links=projects, resources_label=resources_label,
+        sitemap=url("sitemap.xml"), sitemap_label=sitemap_label,
+        project_credits="<!-- mcctl-credits -->" if is_project else "",
+    )
     return header, footer
 
 
@@ -63,12 +88,11 @@ def export_mcctl_layout(destination, site_url):
     pages = {}
     for lang, path in HOME_PATHS.items():
         project_root = posixpath.relpath(".", path or ".")
-        header, footer = navigation("mcctl/", lang, site_url.rstrip("/"), project_root, logo_root=project_root)
+        header, footer = navigation("mcctl/", lang, site_url.rstrip("/"), project_root)
         pages[lang] = {"header": header, "footer": footer}
-    assets = TEMPLATES.parent / "assets"
     package = {"version": 1, "pages": pages,
-               "css": (assets / "layout.css").read_text(encoding="utf-8"),
-               "js": (assets / "layout.js").read_text(encoding="utf-8")}
+               "css": (ASSETS / "layout.css").read_text(encoding="utf-8"),
+               "js": (ASSETS / "layout.js").read_text(encoding="utf-8")}
     destination.write_text(json.dumps(package, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
@@ -77,7 +101,7 @@ def render_layout(page, section, lang):
     root = posixpath.relpath(".", section + HOME_PATHS[lang] or ".")
     language_root = (root + "/" + section).rstrip("/")
     header, footer = navigation(section, lang, root, language_root)
-    assets = (f'<link rel="stylesheet" href="{root}/assets/layout.css">\n'
+    assets = (f'<link rel="stylesheet" href="{root}/assets/{LAYOUT_CSS}">\n'
               f'<script defer src="{root}/assets/layout.js"></script>\n')
     return (page.replace("</head>", assets + "</head>", 1)
             .replace("<body>", "<body>\n" + header, 1)

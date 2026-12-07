@@ -1,6 +1,15 @@
 <footer class="ml-footer">
-  <div class="ml-bar">
-    <a class="ml-brand" href="$home"><img src="$root/favicon.svg" alt="" width="23" height="23">MiroLab</a>
-    <a class="ml-footer-link" href="https://github.com/smallmiro">GitHub <span aria-hidden="true">↗</span></a>
+  <div class="ml-footer-inner">
+    <div class="ml-directory">
+      <a class="ml-brand" href="$home">MiroLab</a>
+      <div class="ml-group"><h2>$site_label</h2>$site_links</div>
+      <div class="ml-group"><h2>$projects_label</h2>$project_links</div>
+      <div class="ml-group"><h2>$resources_label</h2>
+        <a href="https://github.com/smallmiro">GitHub</a>
+        <a href="$sitemap">$sitemap_label (XML)</a>
+      </div>
+    </div>
+    $project_credits
+    <div class="ml-colophon"><small>© 2026 MiroLab</small><a href="https://www.mirolab.dev/">mirolab.dev</a></div>
   </div>
 </footer>
