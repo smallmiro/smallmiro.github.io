@@ -1,21 +1,38 @@
 # Repository Guidelines
 
-## Project Structure
+## 홈페이지와 언어
 
-MiroLab is a static homepage hosted on GitHub Pages. Edit `index.html` (Korean), `en/index.html` (English), and `ja/index.html` (Japanese) for homepage content. All three share `assets/site.css` for layout and typography. Store page images under `assets/`. The design is adapted from the Minecraft Server Manager website. See the root README for the source revision and asset license.
+MiroLab은 GitHub Pages에서 운영하는 정적 홈페이지다. **기본 표시 언어는 영어**다. 방문자의 브라우저 언어와 관계없이 루트 주소에서 영어 페이지를 제공하고, 상단에서 English · 한국어 · 日本語를 직접 선택할 수 있게 한다.
 
-## Local Development and Testing
+| 표시 언어 | 홈페이지 원본 | 공개 경로 | mcctl 버튼 목적지 |
+|---|---|---|---|
+| English (기본) | `index.html` | `/` | `/mcctl/` |
+| 한국어 | `ko/index.html` | `/ko/` | `/mcctl/ko/` |
+| 日本語 | `ja/index.html` | `/ja/` | `/mcctl/ja/` |
 
-Initialize the mcctl source with `git submodule update --init`. Run `python3 -B scripts/build_site.py`, then `python3 -m http.server 8000 --bind 127.0.0.1 --directory _site` from the repository root. Open `http://127.0.0.1:8000/` and preview visual changes at desktop and mobile widths. The page uses plain HTML and CSS and requires no dependency installation.
+방문자에게 보이는 콘텐츠는 영어·한국어·일본어로 함께 작성한다. 제목, 설명, 버튼, 페이지 메타데이터와 접근성 레이블까지 각 언어에 맞게 번역한다. 각 페이지에 올바른 `html lang`을 지정하고 언어 선택 링크에 `hreflang`과 현재 페이지의 `aria-current="page"`를 표시한다. 기존 `/en/` 링크는 영어 루트로 연결한다.
 
-Run `python3 -B -m unittest discover -s tests -v` before pushing. Tests in `tests/test_homepage.py` check the document structure, fragment links, and local asset paths. Use relative URLs so assets load under both the GitHub Pages project path and a custom domain.
+## 디자인과 프로젝트 구조
 
-## Style and Naming
+공사 중 화면에는 MiroLab 로고, 공사 안내, 언어 선택기와 mcctl 이동 버튼 하나를 둔다. 세 언어에 같은 `assets/site.css`를 사용한다. 어두운 배경과 초록색 큐브를 유지하고, 모바일에서는 안내와 버튼을 우선한다. HTML과 CSS는 공백 두 칸, Python은 네 칸으로 들여쓴다. 링크와 에셋에는 상대 경로를 사용한다.
 
-Use two spaces for HTML and CSS and four for Python. Use semantic HTML, descriptive image alternatives, and lowercase hyphenated names for new assets. Preserve the reference site's color palette, fonts, and responsive layout.
+mcctl 콘텐츠는 원본 저장소의 `website/`에서 수정한다. `_sources/minecraft-server-manager`는 Git 서브모듈이다. `scripts/build_site.py`가 원본 빌더를 사용해 세 언어의 정적 HTML을 `_site/mcctl/`에 생성한다. [mcctl 원본](https://github.com/smallmiro/minecraft-server-manager/tree/main/website)
 
-## Development and Deployment
+## 로컬 개발과 검증
 
-Develop on `develop`. Feature pull requests target `develop`. To release, open a PR from `develop` to `main`, wait for the homepage checks, and merge. The Pages workflow builds and tests the current upstream mcctl `main` and publishes `_site/`. Make mcctl content changes in the upstream repository’s `website/` directory. Follow the [deploy-pages skill](.agents/skills/deploy-pages/SKILL.md) to verify the Pages run and live content.
+저장소 루트에서 다음 명령을 실행한다.
 
-Use short, imperative commit subjects. In pull requests, describe the change and verification results. Include a screenshot for visible layout changes and link related issues when available.
+```sh
+git submodule update --init
+python3 -B -m unittest discover -s tests -v
+python3 -B scripts/build_site.py
+python3 -m http.server 8000 --bind 127.0.0.1 --directory _site
+```
+
+브라우저에서 `http://127.0.0.1:8000/`을 열어 영어 기본 화면을 확인한다. 모바일과 데스크톱에서 언어를 바꾸고, 각 버튼이 같은 언어의 mcctl 페이지로 이어지는지 확인한다.
+
+## 브랜치와 배포
+
+`develop`에서 작업하고 기능 PR은 `develop`을 대상으로 연다. 테스트와 **Check homepage**가 통과한 변경을 `main`에 병합하면 **Publish MiroLab Pages**가 빌드 결과를 배포한다. 커밋 제목은 짧은 명령형으로 작성하고, PR에 변경 내용과 검증 결과를 남긴다.
+
+운영 도메인 `www.mirolab.dev`는 `smallmiro/www`에서, `smallmiro.github.io` 루트는 `smallmiro/smallmiro.github.io`에서 배포한다. 공통 홈페이지 변경은 두 저장소에 같은 릴리스를 반영한다. 운영 빌드는 mcctl 원본의 `main`을 사용하며 매시간 17분에도 변경을 확인한다. 배포 후 두 주소의 `mcctl/source.json`에서 적용된 커밋을 확인한다. [배포 스킬](.agents/skills/deploy-pages/SKILL.md)
