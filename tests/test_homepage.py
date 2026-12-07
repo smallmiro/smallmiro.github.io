@@ -121,6 +121,23 @@ class HomepageTests(unittest.TestCase):
                         self.assertIn('href="#commands"', contents)
                         self.assertIn('/blob/main/LICENSE', contents)
 
+    def test_exported_mcctl_layout_works_standalone(self):
+        bundle = json.loads((self.site / "assets/mcctl-layout.json").read_text())
+        self.assertEqual(bundle["version"], 1)
+        self.assertEqual(bundle["css"], (self.site / "assets/layout.css").read_text())
+        self.assertEqual(bundle["js"], (self.site / "assets/layout.js").read_text())
+        for lang, path in (("en", ""), ("ko", "ko/"), ("ja", "ja/")):
+            header = bundle["pages"][lang]["header"]
+            self.assertIn('class="ml-gnb"', header)
+            self.assertIn(f'href="https://www.mirolab.dev/roadmo/{path}"', header)
+            self.assertIn('class="ml-footer"', bundle["pages"][lang]["footer"])
+            parser = HomepageParser()
+            parser.feed(header)
+            urls = {a["hreflang"]: urljoin("https://preview.example/" + path, a["href"])
+                    for t, a in parser.elements if t == "a" and "hreflang" in a}
+            self.assertEqual(urls, {"en": "https://preview.example/", "ko": "https://preview.example/ko/",
+                                    "ja": "https://preview.example/ja/"})
+
     def test_search_metadata_matches_translated_content(self):
         base = "https://www.mirolab.dev/"
         languages = {"en": base, "ko": base + "ko/", "ja": base + "ja/", "x-default": base}

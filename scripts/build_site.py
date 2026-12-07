@@ -1,4 +1,5 @@
 """Build the homepage and the mcctl submodule into one static Pages artifact."""
+import inspect
 import json
 import os
 import re
@@ -172,7 +173,9 @@ def build_site(output, base_url=PUBLIC_URL):
     shutil.copytree(ROOT / "assets", output / "assets")
 
     mcctl = output / "mcctl"
-    runpy.run_path(str(builder))["build"](str(mcctl))
+    build_project = runpy.run_path(str(builder))["build"]
+    options = {"embedded": True} if "embedded" in inspect.signature(build_project).parameters else {}
+    build_project(str(mcctl), **options)
     project_pages = {mcctl / path / "index.html": lang for lang, path in HOME_PATHS.items()}
     (mcctl / ".assetsignore").unlink(missing_ok=True)
     for page in mcctl.rglob("*"):
@@ -192,6 +195,7 @@ def build_site(output, base_url=PUBLIC_URL):
             content = site_layout.render_layout(content, "mcctl/", lang)
         page.write_text(content, encoding="utf-8")
 
+    site_layout.export_mcctl_layout(output / "assets" / "mcctl-layout.json", base_url)
     write_sitemaps(output, base_url)
     source = {
         "homepage_commit": revision(ROOT, "HEAD"),
