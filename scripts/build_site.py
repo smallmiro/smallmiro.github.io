@@ -36,7 +36,7 @@ def revision(repo, ref):
     return subprocess.check_output(["git", "-C", str(repo), "rev-parse", ref], text=True).strip()
 
 
-def add_tag_manager(page):
+def add_tag_manager(page, section, lang):
     head, end_head, body = page.partition("</head>")
     if GTM_URL in head or not end_head:
         return page
@@ -47,39 +47,51 @@ def add_tag_manager(page):
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
   }
+  window.dataLayer.push(PAGE_CONTEXT);
   window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
 </script>
 """
+    context = {"content_group": section.strip("/") or "home", "site_language": lang}
+    snippet = snippet.replace("PAGE_CONTEXT", json.dumps(context))
     return head + snippet + f'<script async src="{GTM_URL}"></script>\n' + end_head + body
 
 
-class HomepageHead(HTMLParser):
-    """Read the localized copy once for search results, link previews and JSON-LD."""
+class PageMetadata(HTMLParser):
+    """Read localized titles, descriptions and linkable topics from the visible page source."""
 
     def __init__(self):
         super().__init__()
         self.in_title = False
         self.title = ""
         self.description = ""
+        self.headings = {}
+        self.heading_id = None
 
     def handle_starttag(self, tag, attrs):
         self.in_title = tag == "title"
         values = dict(attrs)
         if tag == "meta" and values.get("name") == "description":
             self.description = values["content"]
+        if tag == "h2" and values.get("id"):
+            self.heading_id = values["id"]
+            self.headings[self.heading_id] = ""
 
     def handle_endtag(self, tag):
         if tag == "title":
             self.in_title = False
+        if tag == "h2":
+            self.heading_id = None
 
     def handle_data(self, data):
         if self.in_title:
             self.title += data
+        if self.heading_id:
+            self.headings[self.heading_id] += data
 
 
 def build_local_page(section, lang, base_url):
     source = (ROOT / section / HOME_PATHS[lang] / "index.html").read_text(encoding="utf-8")
-    head = HomepageHead()
+    head = PageMetadata()
     head.feed(source)
     if not head.title or not head.description:
         raise ValueError(f"Missing title or description for {lang}")
@@ -89,7 +101,9 @@ def build_local_page(section, lang, base_url):
     metadata = [f'<link rel="canonical" href="{page_url}">']
     for language, path in {**HOME_PATHS, "x-default": HOME_PATHS["en"]}.items():
         metadata.append(f'<link rel="alternate" hreflang="{language}" href="{section_url}{path}">')
-    metadata.append(f'<link rel="describedby" type="text/plain" href="{base_url}llms.txt">')
+    guide_url = base_url + ("roadmo/llms.txt" if is_roadmo else "llms.txt")
+    metadata.append(f'<link rel="describedby" type="text/plain" href="{guide_url}">')
+    metadata.append('<meta name="robots" content="max-image-preview:large">')
     for prop, value in {
         "og:type": "website", "og:site_name": "MiroLab", "og:url": page_url,
         "og:locale": LOCALES[lang], "og:title": head.title, "og:description": head.description,
@@ -100,26 +114,50 @@ def build_local_page(section, lang, base_url):
     }.items():
         metadata.append(f'<meta property="{prop}" content="{escape(value)}">')
     metadata.append('<meta name="twitter:card" content="summary_large_image">')
-    graph = {
-        "@context": "https://schema.org",
-        "@graph": [
-            {"@type": "WebSite", "@id": base_url + "#website", "url": base_url,
-             "name": "MiroLab", "inLanguage": list(HOME_PATHS)},
-            {"@type": "WebPage", "@id": page_url + "#webpage", "url": page_url,
-             "name": head.title, "description": head.description, "inLanguage": lang,
-             "isPartOf": {"@id": base_url + "#website"}},
-        ],
-    }
+    publisher = {"@type": "Organization", "@id": base_url + "#organization",
+                 "name": "MiroLab", "url": base_url, "sameAs": [site_layout.GITHUB.rstrip("/")]}
+    website = {"@type": "WebSite", "@id": base_url + "#website", "url": base_url,
+               "name": "MiroLab", "inLanguage": list(HOME_PATHS), "publisher": {"@id": publisher["@id"]}}
+    webpage = {"@type": "ContactPage" if section == "roadmo/support/" else "WebPage",
+               "@id": page_url + "#webpage", "url": page_url, "name": head.title,
+               "description": head.description, "inLanguage": lang, "isPartOf": {"@id": website["@id"]}}
+    graph = {"@context": "https://schema.org", "@graph": [website, webpage, publisher]}
     if not section:
-        graph["@graph"][1]["mentions"] = [
+        webpage["mentions"] = [
             {"@id": base_url + "mcctl/#software"},
             {"@id": base_url + "roadmo/" + HOME_PATHS[lang] + "#webpage"},
             {"@id": site_layout.GITHUB + "tesla-ble-kmp"},
             {"@id": site_layout.GITHUB + "codex-discussion-mcp"},
         ]
+    if is_roadmo:
+        app_id = base_url + "roadmo/#app"
+        webpage["about"] = {"@id": app_id}
+        if section == "roadmo/":
+            webpage["mainEntity"] = {"@id": app_id}
+            graph["@graph"].append({"@type": "MobileApplication", "@id": app_id,
+                                    "name": "Roadmo", "alternateName": "로드모",
+                                    "url": base_url + "roadmo/", "operatingSystem": "iOS, iPadOS",
+                                    "description": head.description, "publisher": {"@id": publisher["@id"]}})
     payload = json.dumps(graph, ensure_ascii=False, indent=2).replace("<", r"\u003c")
     metadata.append(f'<script type="application/ld+json">\n{payload}\n    </script>')
-    return source.replace("  </head>", "    " + "\n    ".join(metadata) + "\n  </head>", 1)
+    content = source.replace("  </head>", "    " + "\n    ".join(metadata) + "\n  </head>", 1)
+    return content, head
+
+
+def content_dates():
+    # A shallow checkout can identify its oldest commit as the modification date of every file.
+    if revision(ROOT, "--is-shallow-repository") == "true":
+        return {}
+    dates = {}
+    for section in LOCAL_SECTIONS:
+        for path in HOME_PATHS.values():
+            source = section + path + "index.html"
+            date = subprocess.check_output(
+                ["git", "-C", str(ROOT), "log", "-1", "--format=%cs", "--", source], text=True
+            ).strip()
+            if date:
+                dates[section + path] = date
+    return dates
 
 
 def write_sitemaps(output, base_url):
@@ -136,11 +174,14 @@ def write_sitemaps(output, base_url):
     xhtml = "http://www.w3.org/1999/xhtml"
     ET.register_namespace("xhtml", xhtml)
     home = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    dates = content_dates()
     for section in LOCAL_SECTIONS:
         section_url = base_url + section
         for path in HOME_PATHS.values():
             entry = ET.SubElement(home, "url")
             ET.SubElement(entry, "loc").text = section_url + path
+            if section + path in dates:
+                ET.SubElement(entry, "lastmod").text = dates[section + path]
             for lang, target in {**HOME_PATHS, "x-default": HOME_PATHS["en"]}.items():
                 ET.SubElement(entry, f"{{{xhtml}}}link", rel="alternate", hreflang=lang, href=section_url + target)
     ET.indent(home, space="  ")
@@ -162,13 +203,23 @@ def build_site(output, base_url=PUBLIC_URL):
         raise SystemExit("Initialize the mcctl source with: git submodule update --init")
 
     output.mkdir()
+    roadmo_guide = {lang: [] for lang in HOME_PATHS}
     for section in LOCAL_SECTIONS:
         for lang, path in HOME_PATHS.items():
             destination = output / section / path / "index.html"
             destination.parent.mkdir(exist_ok=True, parents=True)
-            content = build_local_page(section, lang, base_url)
+            content, metadata = build_local_page(section, lang, base_url)
+            if section in site_layout.ROADMO_SECTIONS:
+                url = base_url + section + path
+                roadmo_guide[lang].append(f"- [{metadata.title}]({url}): {metadata.description}")
+                for fragment, label in metadata.headings.items():
+                    roadmo_guide[lang].append(f"  - [{label}]({url}#{fragment})")
             content = site_layout.render_layout(content, section, lang)
-            destination.write_text(add_tag_manager(content), encoding="utf-8")
+            destination.write_text(add_tag_manager(content, section, lang), encoding="utf-8")
+    guide = ["# Roadmo", "", "> Tesla vehicle control and trip logging on iPhone, with synced trip history on iPad."]
+    for lang, entries in roadmo_guide.items():
+        guide.extend(["", "## " + site_layout.LANGUAGE_NAMES[lang], "", *entries])
+    (output / "roadmo/llms.txt").write_text("\n".join(guide) + "\n", encoding="utf-8")
     for name in ("en/index.html", "llms.txt"):
         destination = output / name
         destination.parent.mkdir(exist_ok=True)
@@ -193,10 +244,13 @@ def build_site(output, base_url=PUBLIC_URL):
             content = HTML_ROOT_URL.sub(lambda m: m[1] + prefix, content)
             head, separator, body = content.partition("</head>")
             content = head.replace(MCCTL_URL, base_url + "mcctl/") + separator + body
-            content = add_tag_manager(content)
         content = CSS_ROOT_URL.sub(lambda m: m[1] + prefix, content)
         if page in project_pages:
             lang = project_pages[page]
+            guide_link = f'<link rel="describedby" type="text/plain" href="{base_url}mcctl/llms.txt">'
+            if guide_link not in content:
+                content = content.replace("</head>", guide_link + "\n</head>", 1)
+            content = add_tag_manager(content, "mcctl/", lang)
             content = site_layout.adapt_mcctl_navigation(content, lang)
             content = site_layout.render_layout(content, "mcctl/", lang)
             if "compose_project_layout" in project_builder:
