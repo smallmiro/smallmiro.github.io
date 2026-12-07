@@ -177,7 +177,8 @@ def build_site(output, base_url=PUBLIC_URL):
     shutil.copytree(ROOT / "assets", output / "assets")
 
     mcctl = output / "mcctl"
-    build_project = runpy.run_path(str(builder))["build"]
+    project_builder = runpy.run_path(str(builder))
+    build_project = project_builder["build"]
     options = {"embedded": True} if "embedded" in inspect.signature(build_project).parameters else {}
     build_project(str(mcctl), **options)
     project_pages = {mcctl / path / "index.html": lang for lang, path in HOME_PATHS.items()}
@@ -197,6 +198,8 @@ def build_site(output, base_url=PUBLIC_URL):
             lang = project_pages[page]
             content = site_layout.adapt_mcctl_navigation(content, lang)
             content = site_layout.render_layout(content, "mcctl/", lang)
+            if "compose_project_layout" in project_builder:
+                content = project_builder["compose_project_layout"](content)
         page.write_text(content, encoding="utf-8")
 
     site_layout.export_mcctl_layout(output / "assets" / "mcctl-layout.json", base_url)
