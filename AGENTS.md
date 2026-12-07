@@ -20,6 +20,8 @@ MiroLab은 GitHub Pages에서 운영하는 정적 홈페이지다. **기본 표�
 
 mcctl 콘텐츠는 원본 저장소의 `website/`에서 수정한다. `_sources/minecraft-server-manager`는 Git 서브모듈이다. `scripts/build_site.py`가 원본 빌더를 사용해 세 언어의 정적 HTML을 `_site/mcctl/`에 생성한다. [mcctl 원본](https://github.com/smallmiro/minecraft-server-manager/tree/main/website)
 
+원본의 독립 빌드는 `assets/mcctl-layout.json`에서 공통 레이아웃을 가져온다. 오프라인 복사본을 갱신하려면 빌드 결과의 같은 파일을 원본의 `website/mirolab-layout.json`에 복사한다.
+
 ## 검색과 사이트맵
 
 두 배포의 검색용 대표 주소는 `https://www.mirolab.dev/`이다. 빌더가 언어별 HTML 제목과 설명을 공유 미리보기 및 JSON-LD에 반영한다. 페이지 본문에는 확인 가능한 프로젝트 설명을 쓰고, 프로젝트가 바뀌면 AI 검색용 `llms.txt`의 소개와 출처 링크도 갱신한다.
