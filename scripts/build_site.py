@@ -18,6 +18,7 @@ PUBLIC_URL = "https://www.mirolab.dev/"
 MCCTL_URL = "https://mcctl.mirolab.dev/"
 HOME_PATHS = {"en": "", "ko": "ko/", "ja": "ja/"}
 LOCALES = {"en": "en_US", "ko": "ko_KR", "ja": "ja_JP"}
+GTM_URL = "https://www.googletagmanager.com/gtm.js?id=GTM-WCM6VPFN"
 # Upstream assumes it owns /. Use relative paths so the same artifact works
 # at /mcctl/, /www/mcctl/, and on the custom domain.
 HTML_ROOT_URL = re.compile(r"""(\b(?:href|src)\s*=\s*["'])/(?!/)""", re.IGNORECASE)
@@ -26,6 +27,23 @@ CSS_ROOT_URL = re.compile(r"""(\burl\(\s*["']?)/(?!/)""", re.IGNORECASE)
 
 def revision(repo, ref):
     return subprocess.check_output(["git", "-C", str(repo), "rev-parse", ref], text=True).strip()
+
+
+def add_tag_manager(page):
+    head, end_head, body = page.partition("</head>")
+    if GTM_URL in head or not end_head:
+        return page
+    # mcctl already defines gtag and initializes this queue for its own GA4 stream.
+    snippet = """<script>
+  window.dataLayer = window.dataLayer || [];
+  if (typeof window.gtag !== 'function') {
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+  }
+  window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
+</script>
+"""
+    return head + snippet + f'<script async src="{GTM_URL}"></script>\n' + end_head + body
 
 
 class HomepageHead(HTMLParser):
@@ -124,7 +142,7 @@ def build_site(output, base_url=PUBLIC_URL):
     for lang, path in HOME_PATHS.items():
         destination = output / path / "index.html"
         destination.parent.mkdir(exist_ok=True)
-        destination.write_text(build_homepage(lang, base_url), encoding="utf-8")
+        destination.write_text(add_tag_manager(build_homepage(lang, base_url)), encoding="utf-8")
     for name in ("en/index.html", "llms.txt"):
         destination = output / name
         destination.parent.mkdir(exist_ok=True)
@@ -145,6 +163,7 @@ def build_site(output, base_url=PUBLIC_URL):
             content = HTML_ROOT_URL.sub(lambda m: m[1] + prefix, content)
             head, separator, body = content.partition("</head>")
             content = head.replace(MCCTL_URL, base_url + "mcctl/") + separator + body
+            content = add_tag_manager(content)
         content = CSS_ROOT_URL.sub(lambda m: m[1] + prefix, content)
         page.write_text(content, encoding="utf-8")
 
