@@ -134,9 +134,13 @@ class HomepageTests(unittest.TestCase):
                         if section == "roadmo/":
                             self.assertIn("trip-report.webp", contents)
                         else:
-                            self.assertIn('href="mailto:smallmiro@gmail.com', contents)
+                            self.assertIn('href="mailto:mirolab.dev@gmail.com', contents)
                         if section == "roadmo/privacy/":
                             self.assertIn('datetime="2026-12-06"', contents)
+                            prose = contents.split('<article', 1)[1].split('</article>', 1)[0]
+                            statement, contact = prose.split('<h2 id="contact">', 1)
+                            self.assertIn('smith', statement)
+                            self.assertIn('smith', contact)
                         self.assertIn(f'({url.replace(base, "https://www.mirolab.dev/")})',
                                       (self.site / "llms.txt").read_text())
                     if section == "mcctl/":
