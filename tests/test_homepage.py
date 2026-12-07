@@ -139,7 +139,7 @@ class HomepageTests(unittest.TestCase):
                             self.assertIn('href="https://github.com/smallmiro/www/discussions/categories/q-a"', contents)
                             self.assertIn("Junhwan Oh", contents)
                         if section == "roadmo/privacy/":
-                            self.assertIn('datetime="2026-12-06"', contents)
+                            self.assertIn('datetime="2026-12-07"', contents)
                             prose = contents.split('<article', 1)[1].split('</article>', 1)[0]
                             statement, contact = prose.split('<h2 id="contact">', 1)
                             self.assertIn('Junhwan Oh', statement)
