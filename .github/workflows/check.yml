@@ -14,5 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
       - name: Test the static homepage
         run: python3 -B -m unittest discover -s tests -v

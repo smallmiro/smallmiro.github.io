@@ -1,11 +1,14 @@
+import re
+import tempfile
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
+from scripts.build_site import build_site
 
-ROOT = Path(__file__).resolve().parents[1]
-SITE_URLS = ("https://smallmiro.github.io/www/", "https://www.mirolab.dev/")
+
+SITE_URLS = ("https://smallmiro.github.io/", "https://smallmiro.github.io/www/", "https://www.mirolab.dev/")
 
 
 class HomepageParser(HTMLParser):
@@ -20,8 +23,12 @@ class HomepageParser(HTMLParser):
 class HomepageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        cls.site = Path(folder.name) / "site"
+        build_site(cls.site)
         parser = HomepageParser()
-        parser.feed((ROOT / "index.html").read_text(encoding="utf-8"))
+        parser.feed((cls.site / "index.html").read_text(encoding="utf-8"))
         parser.close()
         cls.elements = parser.elements
 
@@ -44,7 +51,7 @@ class HomepageTests(unittest.TestCase):
                             continue
                         path = unquote(target.path)
                         self.assertTrue(path.startswith(base.path), path)
-                        file = ROOT / path.removeprefix(base.path)
+                        file = self.site / path.removeprefix(base.path)
                         if file.is_dir():
                             file = file / "index.html"
                         self.assertTrue(file.is_file(), file)
@@ -56,12 +63,32 @@ class HomepageTests(unittest.TestCase):
             if tag == "a" and href.startswith("#"):
                 self.assertIn(href[1:], ids)
 
-    def test_project_entry_displays_the_published_mcctl_site(self):
+    def test_mcctl_renders_native_language_pages(self):
         links = [attrs.get("href") for tag, attrs in self.elements if tag == "a"]
         self.assertIn("./mcctl/", links)
-        entry = HomepageParser()
-        entry.feed((ROOT / "mcctl/index.html").read_text(encoding="utf-8"))
-        entry.close()
-        frames = [attrs for tag, attrs in entry.elements if tag == "iframe"]
-        self.assertEqual([frame.get("src") for frame in frames], ["https://mcctl.mirolab.dev/"])
-        self.assertTrue(frames[0].get("title"))
+        languages = {"en": "", "ko": "ko/", "ja": "ja/"}
+        for lang, path in languages.items():
+            page = (self.site / "mcctl" / path / "index.html").read_text(encoding="utf-8")
+            parser = HomepageParser()
+            parser.feed(page)
+            elements = dict(parser.elements)
+            self.assertEqual(elements["html"]["lang"], lang)
+            self.assertIn("h1", elements)
+            self.assertNotIn("iframe", elements)
+            for base in SITE_URLS:
+                location = urljoin(base, "mcctl/" + path)
+                switches = {a["data-set-lang"]: urljoin(location, a["href"])
+                            for tag, a in parser.elements if tag == "a" and "data-set-lang" in a}
+                self.assertEqual(switches, {key: base + "mcctl/" + dest for key, dest in languages.items()})
+                urls = [attrs[key] for _, attrs in parser.elements
+                        for key in ("href", "src") if key in attrs]
+                urls.extend(re.findall(r"""url\(["']?([^)'"]+)""", page))
+                for url in urls:
+                    target = urlsplit(urljoin(location, url))
+                    if target.netloc != urlsplit(base).netloc:
+                        continue
+                    with self.subTest(page=location, url=url):
+                        prefix = urlsplit(base).path + "mcctl/"
+                        self.assertTrue(target.path.startswith(prefix))
+                        file = self.site / "mcctl" / unquote(target.path[len(prefix):])
+                        self.assertTrue(file.exists(), file)
