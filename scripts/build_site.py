@@ -12,11 +12,17 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
+if __package__:
+    from . import site_layout
+else:
+    import site_layout
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "_sources" / "minecraft-server-manager"
 PUBLIC_URL = "https://www.mirolab.dev/"
 MCCTL_URL = "https://mcctl.mirolab.dev/"
-HOME_PATHS = {"en": "", "ko": "ko/", "ja": "ja/"}
+HOME_PATHS = site_layout.HOME_PATHS
+LOCAL_SECTIONS = ("", "roadmo/")
 LOCALES = {"en": "en_US", "ko": "ko_KR", "ja": "ja_JP"}
 GTM_URL = "https://www.googletagmanager.com/gtm.js?id=GTM-WCM6VPFN"
 # Upstream assumes it owns /. Use relative paths so the same artifact works
@@ -70,22 +76,25 @@ class HomepageHead(HTMLParser):
             self.title += data
 
 
-def build_homepage(lang, base_url):
-    source = (ROOT / HOME_PATHS[lang] / "index.html").read_text(encoding="utf-8")
+def build_local_page(section, lang, base_url):
+    source = (ROOT / section / HOME_PATHS[lang] / "index.html").read_text(encoding="utf-8")
     head = HomepageHead()
     head.feed(source)
     if not head.title or not head.description:
         raise ValueError(f"Missing title or description for {lang}")
-    page_url = base_url + HOME_PATHS[lang]
+    section_url = base_url + section
+    page_url = section_url + HOME_PATHS[lang]
     metadata = [f'<link rel="canonical" href="{page_url}">']
     for language, path in {**HOME_PATHS, "x-default": HOME_PATHS["en"]}.items():
-        metadata.append(f'<link rel="alternate" hreflang="{language}" href="{base_url}{path}">')
+        metadata.append(f'<link rel="alternate" hreflang="{language}" href="{section_url}{path}">')
     metadata.append(f'<link rel="describedby" type="text/plain" href="{base_url}llms.txt">')
     for prop, value in {
         "og:type": "website", "og:site_name": "MiroLab", "og:url": page_url,
         "og:locale": LOCALES[lang], "og:title": head.title, "og:description": head.description,
-        "og:image": base_url + "assets/mirolab-social.png", "og:image:alt": "MiroLab",
-        "og:image:width": "1200", "og:image:height": "630",
+        "og:image": base_url + ("assets/roadmo/trip-report.webp" if section == "roadmo/" else "assets/mirolab-social.png"),
+        "og:image:alt": "Roadmo" if section == "roadmo/" else "MiroLab",
+        "og:image:width": "1600" if section == "roadmo/" else "1200",
+        "og:image:height": "900" if section == "roadmo/" else "630",
     }.items():
         metadata.append(f'<meta property="{prop}" content="{escape(value)}">')
     metadata.append('<meta name="twitter:card" content="summary_large_image">')
@@ -96,10 +105,16 @@ def build_homepage(lang, base_url):
              "name": "MiroLab", "inLanguage": list(HOME_PATHS)},
             {"@type": "WebPage", "@id": page_url + "#webpage", "url": page_url,
              "name": head.title, "description": head.description, "inLanguage": lang,
-             "isPartOf": {"@id": base_url + "#website"},
-             "mentions": {"@id": base_url + "mcctl/#software"}},
+             "isPartOf": {"@id": base_url + "#website"}},
         ],
     }
+    if not section:
+        graph["@graph"][1]["mentions"] = [
+            {"@id": base_url + "mcctl/#software"},
+            {"@id": base_url + "roadmo/" + HOME_PATHS[lang] + "#webpage"},
+            {"@id": site_layout.GITHUB + "tesla-ble-kmp"},
+            {"@id": site_layout.GITHUB + "codex-discussion-mcp"},
+        ]
     payload = json.dumps(graph, ensure_ascii=False, indent=2).replace("<", r"\u003c")
     metadata.append(f'<script type="application/ld+json">\n{payload}\n    </script>')
     return source.replace("  </head>", "    " + "\n    ".join(metadata) + "\n  </head>", 1)
@@ -115,11 +130,13 @@ def write_sitemaps(output, base_url):
     xhtml = "http://www.w3.org/1999/xhtml"
     ET.register_namespace("xhtml", xhtml)
     home = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
-    for path in HOME_PATHS.values():
-        entry = ET.SubElement(home, "url")
-        ET.SubElement(entry, "loc").text = base_url + path
-        for lang, target in {**HOME_PATHS, "x-default": HOME_PATHS["en"]}.items():
-            ET.SubElement(entry, f"{{{xhtml}}}link", rel="alternate", hreflang=lang, href=base_url + target)
+    for section in LOCAL_SECTIONS:
+        section_url = base_url + section
+        for path in HOME_PATHS.values():
+            entry = ET.SubElement(home, "url")
+            ET.SubElement(entry, "loc").text = section_url + path
+            for lang, target in {**HOME_PATHS, "x-default": HOME_PATHS["en"]}.items():
+                ET.SubElement(entry, f"{{{xhtml}}}link", rel="alternate", hreflang=lang, href=section_url + target)
     ET.indent(home, space="  ")
     ET.ElementTree(home).write(output / "homepage-sitemap.xml", encoding="utf-8", xml_declaration=True)
 
@@ -139,10 +156,13 @@ def build_site(output, base_url=PUBLIC_URL):
         raise SystemExit("Initialize the mcctl source with: git submodule update --init")
 
     output.mkdir()
-    for lang, path in HOME_PATHS.items():
-        destination = output / path / "index.html"
-        destination.parent.mkdir(exist_ok=True)
-        destination.write_text(add_tag_manager(build_homepage(lang, base_url)), encoding="utf-8")
+    for section in LOCAL_SECTIONS:
+        for lang, path in HOME_PATHS.items():
+            destination = output / section / path / "index.html"
+            destination.parent.mkdir(exist_ok=True, parents=True)
+            content = build_local_page(section, lang, base_url)
+            content = site_layout.render_layout(content, section, lang)
+            destination.write_text(add_tag_manager(content), encoding="utf-8")
     for name in ("en/index.html", "llms.txt"):
         destination = output / name
         destination.parent.mkdir(exist_ok=True)
@@ -153,6 +173,7 @@ def build_site(output, base_url=PUBLIC_URL):
 
     mcctl = output / "mcctl"
     runpy.run_path(str(builder))["build"](str(mcctl))
+    project_pages = {mcctl / path / "index.html": lang for lang, path in HOME_PATHS.items()}
     (mcctl / ".assetsignore").unlink(missing_ok=True)
     for page in mcctl.rglob("*"):
         if page.suffix not in {".html", ".css"}:
@@ -165,6 +186,10 @@ def build_site(output, base_url=PUBLIC_URL):
             content = head.replace(MCCTL_URL, base_url + "mcctl/") + separator + body
             content = add_tag_manager(content)
         content = CSS_ROOT_URL.sub(lambda m: m[1] + prefix, content)
+        if page in project_pages:
+            lang = project_pages[page]
+            content = site_layout.adapt_mcctl_navigation(content, lang)
+            content = site_layout.render_layout(content, "mcctl/", lang)
         page.write_text(content, encoding="utf-8")
 
     write_sitemaps(output, base_url)
