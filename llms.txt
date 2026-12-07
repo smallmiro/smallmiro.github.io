@@ -26,3 +26,5 @@
 - [English](https://www.mirolab.dev/roadmo/): Tesla vehicle control, automatic trip history and driving reports.
 - [한국어](https://www.mirolab.dev/roadmo/ko/): 로드모의 주행 기록과 기간별 통계.
 - [日本語](https://www.mirolab.dev/roadmo/ja/): Roadmo の走行履歴と期間別レポート。
+- [Roadmo support](https://www.mirolab.dev/roadmo/support/) · [한국어 지원](https://www.mirolab.dev/roadmo/support/ko/) · [日本語サポート](https://www.mirolab.dev/roadmo/support/ja/)
+- [App privacy policy](https://www.mirolab.dev/roadmo/privacy/) · [개인정보처리방침](https://www.mirolab.dev/roadmo/privacy/ko/) · [プライバシーポリシー](https://www.mirolab.dev/roadmo/privacy/ja/)

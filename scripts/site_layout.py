@@ -13,6 +13,12 @@ FOOTER = Template((TEMPLATES / "site-footer.html").read_text(encoding="utf-8"))
 ASSETS = TEMPLATES.parent / "assets"
 LAYOUT_CSS = "layout.css?v=" + sha256((ASSETS / "layout.css").read_bytes()).hexdigest()[:12]
 HOME_PATHS = {"en": "", "ko": "ko/", "ja": "ja/"}
+ROADMO_SECTIONS = ("roadmo/", "roadmo/support/", "roadmo/privacy/")
+ROADMO_MENU = {
+    "en": ("Overview", "Support", "Privacy Policy"),
+    "ko": ("설명", "지원", "개인정보처리방침"),
+    "ja": ("概要", "サポート", "プライバシーポリシー"),
+}
 LANGUAGE_NAMES = {"en": "English", "ko": "한국어", "ja": "日本語"}
 FLAGS = {lang: (TEMPLATES / "flags" / f"{lang}.svg").read_text().strip() for lang in LANGUAGE_NAMES}
 DIRECTORY = {
@@ -64,21 +70,32 @@ def navigation(section, lang, root, language_root):
     roadmo_link = f'<a href="{roadmo}"{roadmo_current}>{roadmo_name}</a>'
     brand = f'<a class="ml-brand" href="{home}">MiroLab</a>'
     projects = "".join(project_links)
-    is_project = section == "mcctl/"
+    is_project = section == "mcctl/" or section in ROADMO_SECTIONS
+    project_nav = ""
+    if section == "mcctl/":
+        project_nav = "<!-- mcctl-nav -->"
+    elif section in ROADMO_SECTIONS:
+        links = []
+        for dest, label in zip(ROADMO_SECTIONS, ROADMO_MENU[lang]):
+            href = url(dest + HOME_PATHS[lang])
+            links.append(f'<a href="{href}"{current if dest == section else ""}>{label}</a>')
+        project_nav = (f'<div class="ml-project-nav ml-road-nav"><div class="wrap">'
+                       f'<a class="brand" href="{roadmo}">{roadmo_name}</a>'
+                       f'<nav class="nav" aria-label="{roadmo_name}">{"".join(links)}</nav></div></div>')
     header = HEADER.substitute(
         nav_label=nav_label, skip=skip, language_label=lang_label, languages="".join(language_links),
         leading_links="" if is_project else brand + home_link,
         menu_label="MiroLab" if is_project else projects_label,
         menu_links=home_link + projects + roadmo_link if is_project else projects,
         trailing_links="" if is_project else roadmo_link,
-        project_nav="<!-- mcctl-nav -->" if is_project else "",
+        project_nav=project_nav,
     )
     site_label, resources_label, sitemap_label = DIRECTORY[lang]
     footer = FOOTER.substitute(
         home=home, site_label=site_label, site_links=home_link + roadmo_link,
         projects_label=projects_label, project_links=projects, resources_label=resources_label,
         sitemap=url("sitemap.xml"), sitemap_label=sitemap_label,
-        project_credits="<!-- mcctl-credits -->" if is_project else "",
+        project_credits="<!-- mcctl-credits -->" if section == "mcctl/" else "",
     )
     return header, footer
 

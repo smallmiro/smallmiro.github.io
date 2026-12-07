@@ -90,7 +90,7 @@ class HomepageTests(unittest.TestCase):
     def test_shared_layout_and_language_routes(self):
         languages = {"en": "", "ko": "ko/", "ja": "ja/"}
         base = "https://smallmiro.github.io/www/"
-        for section in ("", "roadmo/", "mcctl/"):
+        for section in ("", "roadmo/", "roadmo/support/", "roadmo/privacy/", "mcctl/"):
             for lang, path in languages.items():
                 with self.subTest(section=section, lang=lang):
                     contents = (self.site / section / path / "index.html").read_text(encoding="utf-8")
@@ -125,8 +125,18 @@ class HomepageTests(unittest.TestCase):
                                 self.assertTrue(target.path.startswith("/www/"), target)
                                 file = self.site / unquote(target.path.removeprefix("/www/"))
                                 self.assertTrue((file / "index.html" if file.is_dir() else file).is_file(), file)
-                    if section == "roadmo/":
-                        self.assertIn("trip-report.webp", contents)
+                    if section.startswith("roadmo/"):
+                        nav = HomepageParser()
+                        nav.feed(re.search(r'<nav class="nav".*?</nav>', header, re.S)[0])
+                        routes = [(urljoin(url, a["href"]), a.get("aria-current")) for t, a in nav.elements if t == "a"]
+                        self.assertEqual(routes, [(base + dest + path, "page" if dest == section else None)
+                                                  for dest in ("roadmo/", "roadmo/support/", "roadmo/privacy/")])
+                        if section == "roadmo/":
+                            self.assertIn("trip-report.webp", contents)
+                        else:
+                            self.assertIn('href="mailto:smallmiro@gmail.com', contents)
+                        if section == "roadmo/privacy/":
+                            self.assertIn('datetime="2026-12-06"', contents)
                         self.assertIn(f'({url.replace(base, "https://www.mirolab.dev/")})',
                                       (self.site / "llms.txt").read_text())
                     if section == "mcctl/":
@@ -196,7 +206,7 @@ class HomepageTests(unittest.TestCase):
         container = "https://www.googletagmanager.com/gtm.js?id=GTM-WCM6VPFN"
         upstream = (SOURCE / "website/index.html").read_text(encoding="utf-8").split("</head>", 1)[0]
         project_tags = re.findall(r"gtag\('config', '[^']+'\)", upstream)
-        for prefix in ("", "mcctl/", "roadmo/"):
+        for prefix in ("", "mcctl/", "roadmo/", "roadmo/support/", "roadmo/privacy/"):
             for language in ("", "ko/", "ja/"):
                 with self.subTest(prefix=prefix, language=language):
                     page = (self.site / prefix / language / "index.html").read_text(encoding="utf-8")
