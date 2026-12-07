@@ -1,6 +1,6 @@
 # MiroLab
 
-> MiroLab publishes open-source projects. Its homepage is under construction. The available project, mcctl (Minecraft Server Manager), is an open-source command-line tool and web console for running Minecraft Java Edition servers in Docker.
+> MiroLab publishes open-source software and apps. Its open-source projects include Minecraft Server Manager, Tesla BLE KMP and Codex Discussion MCP. Roadmo is a Tesla vehicle control and trip logging app.
 
 ## MiroLab
 
@@ -15,3 +15,14 @@
 - [日本語の紹介](https://www.mirolab.dev/mcctl/ja/): mcctl の機能、導入方法、よくある質問を紹介します。
 - [mcctl project guide](https://www.mirolab.dev/mcctl/llms.txt): Installation, supported platforms and project documentation, maintained in the upstream repository.
 - [Source and releases](https://github.com/smallmiro/minecraft-server-manager): Source code, release notes and issue tracker.
+
+## Other open-source projects
+
+- [Tesla BLE KMP](https://github.com/smallmiro/tesla-ble-kmp): Kotlin Multiplatform library for communicating with Tesla vehicles over Bluetooth Low Energy on Android and iOS.
+- [Codex Discussion MCP](https://github.com/smallmiro/codex-discussion-mcp): Local MCP server that lets coding agents consult Codex and continue a discussion.
+
+## Roadmo
+
+- [English](https://www.mirolab.dev/roadmo/): Tesla vehicle control, automatic trip history and driving reports.
+- [한국어](https://www.mirolab.dev/roadmo/ko/): 로드모의 주행 기록과 기간별 통계.
+- [日本語](https://www.mirolab.dev/roadmo/ja/): Roadmo の走行履歴と期間別レポート。

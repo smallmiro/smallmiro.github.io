@@ -24,11 +24,14 @@ class SitemapTests(unittest.TestCase):
                 self.assertIn("Sitemap: " + base + "sitemap.xml", (site / "robots.txt").read_text().splitlines())
                 home = ET.parse(site / "homepage-sitemap.xml")
                 languages = {"en": base, "ko": base + "ko/", "ja": base + "ja/"}
-                self.assertCountEqual([node.text for node in home.findall("s:url/s:loc", NS)], languages.values())
+                roadmo = {lang: url.replace(base, base + "roadmo/", 1) for lang, url in languages.items()}
+                self.assertCountEqual([node.text for node in home.findall("s:url/s:loc", NS)],
+                                      [*languages.values(), *roadmo.values()])
                 for entry in home.findall("s:url", NS):
                     alternates = {a.get("hreflang"): a.get("href") for a in entry.findall("x:link", NS)
                                   if a.get("rel") == "alternate"}
-                    self.assertEqual(alternates, {**languages, "x-default": base})
+                    group = roadmo if entry.findtext("s:loc", namespaces=NS) in roadmo.values() else languages
+                    self.assertEqual(alternates, {**group, "x-default": group["en"]})
                 project = ET.parse(site / "mcctl/sitemap.xml")
                 pages = [node.text for node in project.findall("s:url/s:loc", NS)]
                 self.assertTrue(upstream_urls)
