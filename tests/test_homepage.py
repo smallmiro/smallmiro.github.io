@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
-from scripts.build_site import build_site
+from scripts.build_site import SOURCE, build_site
 
 
 SITE_URLS = ("https://smallmiro.github.io/", "https://smallmiro.github.io/www/", "https://www.mirolab.dev/")
@@ -119,6 +119,27 @@ class HomepageTests(unittest.TestCase):
                 project = (self.site / "mcctl" / path / "index.html").read_text(encoding="utf-8")
                 project_graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', project, re.S)[1])
                 self.assertIn(webpage["mentions"]["@id"], [n["@id"] for n in project_graph["@graph"]])
+
+    def test_analytics_loads_once_per_content_page(self):
+        container = "https://www.googletagmanager.com/gtm.js?id=GTM-WCM6VPFN"
+        upstream = (SOURCE / "website/index.html").read_text(encoding="utf-8").split("</head>", 1)[0]
+        project_tags = re.findall(r"gtag\('config', '[^']+'\)", upstream)
+        for prefix in ("", "mcctl/"):
+            for language in ("", "ko/", "ja/"):
+                with self.subTest(prefix=prefix, language=language):
+                    page = (self.site / prefix / language / "index.html").read_text(encoding="utf-8")
+                    head = page.split("</head>", 1)[0]
+                    parser = HomepageParser()
+                    parser.feed(head)
+                    loaders = [a for tag, a in parser.elements if tag == "script" and a.get("src") == container]
+                    self.assertEqual(len(loaders), 1)
+                    self.assertIn("async", loaders[0])
+                    self.assertLess(head.index("event: 'gtm.js'"), head.index(container))
+                    if prefix:
+                        for project_tag in project_tags:
+                            self.assertIn(project_tag, head)
+        redirect = (self.site / "en/index.html").read_text(encoding="utf-8")
+        self.assertNotIn(container, redirect)
 
     def test_mcctl_renders_native_language_pages(self):
         languages = {"en": "", "ko": "ko/", "ja": "ja/"}
