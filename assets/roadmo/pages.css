@@ -1,0 +1,50 @@
+.ml-road-nav .wrap { display: flex; align-items: center; }
+.ml-road-nav .brand { font-weight: 700; letter-spacing: -.02em; }
+.ml-road-nav .nav { color: #bac4cb; }
+.ml-road-nav .nav a[aria-current] { color: var(--ml-green); text-decoration: underline; text-underline-offset: 6px; }
+html:has(.ml-road-nav) { scroll-padding-top: 80px; }
+
+.road-doc-title { padding-bottom: clamp(20px, 4vw, 38px); border-bottom: 1px solid var(--line); }
+.road-doc-title h1 { font-size: clamp(32px, 5vw, 60px); }
+.road-doc-title .road-date { margin-top: 12px; color: var(--text-subtle); font-size: 15px; }
+.road-doc-layout { display: grid; grid-template-columns: minmax(150px, .8fr) minmax(0, 3fr); gap: clamp(28px, 5vw, 64px); padding-top: 28px; }
+.road-toc { position: sticky; top: 88px; align-self: start; }
+.road-toc h2 { margin-bottom: 10px; font-size: 15px; letter-spacing: normal; }
+.road-toc a { display: block; padding-block: 6px; color: var(--text-subtle); font-size: 14px; text-decoration: none; }
+.road-toc a:hover, .road-toc a:focus-visible { color: var(--green); text-decoration: underline; }
+.road-prose { min-width: 0; color: #d4dce1; line-height: 1.7; overflow-wrap: break-word; }
+.road-prose h2 { margin: 36px 0 12px; color: #f1f4f5; font-size: clamp(22px, 2.4vw, 29px); }
+.road-prose p, .road-prose li { max-width: 76ch; }
+.road-prose p + p, .road-prose p + ul, .road-prose p + ol { margin-top: 12px; }
+.road-prose ul, .road-prose ol { padding-inline-start: 1.4em; }
+.road-prose li + li { margin-top: 5px; }
+.road-prose a { color: var(--green); text-underline-offset: 3px; }
+.road-prose .sum { padding: 16px 20px; background: #141d20; border-left: 2px solid #599e79; margin-top: 18px; }
+.road-prose .sum ul { margin-bottom: 0; }
+.road-faq { border-block-end: 1px solid var(--line); }
+.road-faq summary { cursor: pointer; padding: 13px 4px; font-weight: 600; color: #eff3f4; }
+.road-faq[open] summary { color: var(--green); }
+.road-faq > :last-child:not(summary) { margin: 0 4px 15px; }
+.road-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+.road-table th, .road-table td { text-align: start; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.road-table th { color: #f1f4f5; background: #171e23; }
+.road-table td:first-child { font-weight: 650; }
+
+@media (max-width: 1120px) {
+  .ml-header .ml-bar:has(.ml-road-nav) { grid-template-areas: "site brand languages" "links links links"; }
+  .ml-road-nav .nav a { flex: none; }
+  html:has(.ml-road-nav) { scroll-padding-top: 108px; }
+  .road-toc { top: 114px; }
+}
+@media (max-width: 740px) {
+  .road-doc-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 18px; }
+  .road-toc { position: static; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .road-toc div { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+  .road-toc a { padding-block: 3px; }
+  .road-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .road-table, .road-table tbody, .road-table tr, .road-table td { display: block; }
+  .road-table tr { border-top: 1px solid var(--line); padding: 9px 0; }
+  .road-table td { border: 0; padding: 4px 0; }
+  .road-table td:first-child { color: #f1f4f5; font-size: 16px; }
+  .road-table td + td::before { content: attr(data-label); margin-inline-end: .6em; color: #a3b1bc; font-weight: 600; }
+}

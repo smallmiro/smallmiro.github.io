@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="로드모 iOS 앱의 차량·위치 정보, 선택적 사용 통계, 푸시 알림 처리와 데이터 삭제 방법을 안내합니다.">
+    <title>로드모 개인정보처리방침 | MiroLab</title>
+    <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+    <link rel="stylesheet" href="../../../assets/site.css?v=projects-1">
+    <link rel="stylesheet" href="../../../assets/roadmo/pages.css?v=1">
+  </head>
+  <body>
+    <main class="ml-content road-document">
+      <div class="road-doc-title">
+        <h1>로드모 개인정보처리방침</h1>
+        <p class="road-date"><time datetime="2026-12-06">시행일 2026년 12월 6일</time></p>
+      </div>
+      <div class="road-doc-layout">
+        <nav class="road-toc" aria-label="목차">
+          <h2>목차</h2>
+          <div>
+            <a href="#data">처리하는 정보와 목적</a>
+            <a href="#providers">처리 위탁과 국외 이전</a>
+            <a href="#retention">보유 기간과 파기</a>
+            <a href="#choices">이용자의 권리와 행사 방법</a>
+            <a href="#children">아동의 개인정보</a>
+            <a href="#safeguards">안전성 확보 조치</a>
+            <a href="#contact">개인정보 보호책임자</a>
+            <a href="#changes">방침의 변경</a>
+          </div>
+        </nav>
+        <article class="road-prose" aria-label="로드모 개인정보처리방침">
+          <p>Junwhan Oh(이하 "개발자")는 iOS 앱 로드모(Roadmo, 이하 "앱")를 운영하면서 「개인정보 보호법」 등 관련 법령을 지키고, 이용자의 개인정보를 다음과 같이 처리합니다.</p>
+          <section class="sum" aria-label="요약">
+            <p><strong>요약</strong></p>
+            <ul>
+              <li>앱에는 회원가입이나 로그인이 없습니다. 개발자는 이름, 전화번호, 이메일을 수집하지 않습니다.</li>
+              <li>차량 데이터, 주행 기록, 위치 기록은 이용자의 기기에 저장됩니다. iCloud 동기화를 켜면 이용자 본인의 iCloud 계정에 저장됩니다. 개발자는 이 데이터를 받거나 열람하지 않습니다.</li>
+              <li>앱 사용 통계는 이용자가 동의한 경우에만 수집합니다. 위치, 목적지, 차량 식별 번호는 통계에 포함하지 않습니다.</li>
+              <li>광고를 표시하지 않고, 광고 식별자를 수집하지 않으며, 다른 회사의 앱이나 웹사이트에 걸쳐 이용자를 추적하지 않습니다. 개인정보를 판매하지 않습니다.</li>
+              <li>로드모는 Tesla, Inc.와 제휴하거나 Tesla, Inc.의 승인을 받은 앱이 아닙니다.</li>
+            </ul>
+          </section>
+          <h2 id="data">처리하는 정보와 목적</h2>
+          <table class="road-table">
+            <thead>
+              <tr>
+                <th scope="col">정보</th>
+                <th scope="col">처리하는 경우와 목적</th>
+                <th scope="col">저장 위치</th>
+                <th scope="col">기기 밖으로 전송</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="정보">차량 데이터(속도, 기어, 배터리·충전 상태, 주행거리, 차량 위치, 차량 식별자)</td>
+                <td data-label="처리하는 경우와 목적">블루투스로 차량과 연결해 계기판·위젯에 표시하고 주행 기록을 만듭니다.</td>
+                <td data-label="저장 위치">기기</td>
+                <td data-label="기기 밖으로 전송">iCloud 동기화를 켠 경우 이용자의 iCloud</td>
+              </tr>
+              <tr>
+                <td data-label="정보">휴대폰 키(차량 연결용 암호 키)</td>
+                <td data-label="처리하는 경우와 목적">차량에 휴대폰 키를 등록하고 연결을 인증합니다.</td>
+                <td data-label="저장 위치">기기의 키체인</td>
+                <td data-label="기기 밖으로 전송">등록·인증 정보만 블루투스로 차량과 교환하며 개인키는 기기의 키체인에 보관합니다.</td>
+              </tr>
+              <tr>
+                <td data-label="정보">현재 위치</td>
+                <td data-label="처리하는 경우와 목적">길안내와 안전운전 정보(단속 카메라, 경로)를 제공합니다. '위치·경로 저장'을 켜면 주행 경로·속도·방향·고도를 기록합니다. 길안내 중에는 화면이 꺼져도 위치를 사용합니다.</td>
+                <td data-label="저장 위치">기기</td>
+                <td data-label="기기 밖으로 전송">길안내·장소 검색 시 카카오모빌리티, iCloud 동기화를 켠 경우 이용자의 iCloud</td>
+              </tr>
+              <tr>
+                <td data-label="정보">도착 위치</td>
+                <td data-label="처리하는 경우와 목적">주행 리포트에서 도착지 주변 시설의 유형을 조회합니다. 설정에서 끌 수 있습니다.</td>
+                <td data-label="저장 위치">기기</td>
+                <td data-label="기기 밖으로 전송">조회 시 Apple 지도</td>
+              </tr>
+              <tr>
+                <td data-label="정보">모션·고도</td>
+                <td data-label="처리하는 경우와 목적">'모션·고도 변화 저장'을 켜면 가속도, 회전, 고도 변화를 기록해 주행 스타일을 분석합니다.</td>
+                <td data-label="저장 위치">기기</td>
+                <td data-label="기기 밖으로 전송">iCloud 동기화를 켠 경우 이용자의 iCloud</td>
+              </tr>
+              <tr>
+                <td data-label="정보">검색어, 목적지, 최근 목적지, 즐겨찾기</td>
+                <td data-label="처리하는 경우와 목적">장소를 검색하고 길안내 목적지를 설정합니다.</td>
+                <td data-label="저장 위치">기기</td>
+                <td data-label="기기 밖으로 전송">검색·길안내 시 카카오모빌리티</td>
+              </tr>
+              <tr>
+                <td data-label="정보">주행 기록과 리포트</td>
+                <td data-label="처리하는 경우와 목적">주행 이력, 통계, 리포트를 보여 줍니다. 리포트 요약은 기기 안의 Apple Foundation Models로 만듭니다.</td>
+                <td data-label="저장 위치">기기</td>
+                <td data-label="기기 밖으로 전송">iCloud 동기화를 켠 경우 이용자의 iCloud, 이용자가 직접 내보내거나 백업 파일을 공유한 경우 그 대상</td>
+              </tr>
+              <tr>
+                <td data-label="정보">앱 사용 통계(화면 조회, 버튼 식별자, 주행 시간·거리, 앱 인스턴스 ID, 기기 모델, OS 버전, 대략적인 국가·지역)</td>
+                <td data-label="처리하는 경우와 목적">이용자가 '사용 통계 공유'에 동의한 경우에만 기능 개선에 사용합니다.</td>
+                <td data-label="저장 위치">Google Firebase</td>
+                <td data-label="기기 밖으로 전송">Google</td>
+              </tr>
+              <tr>
+                <td data-label="정보">푸시 알림 토큰(APNs·Firebase Cloud Messaging 토큰)</td>
+                <td data-label="처리하는 경우와 목적">이용자가 알림을 허용한 경우 앱 알림을 보냅니다.</td>
+                <td data-label="저장 위치">Google Firebase, Apple</td>
+                <td data-label="기기 밖으로 전송">Google, Apple</td>
+              </tr>
+              <tr>
+                <td data-label="정보">진단 로그(블루투스 연결 상태, 오류 코드)</td>
+                <td data-label="처리하는 경우와 목적">연결 문제를 분석합니다. 위치 좌표, 목적지 이름, 암호 키는 기록하지 않고 차량 식별 번호는 가려서 기록합니다.</td>
+                <td data-label="저장 위치">기기</td>
+                <td data-label="기기 밖으로 전송">이용자가 직접 공유한 경우에만</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>앱은 이용자가 기능을 사용할 때 iOS 권한(위치, 블루투스, 모션, 알림)을 요청합니다. 권한을 거부해도 해당 기능을 제외한 기능은 사용할 수 있습니다.</p>
+          <h2 id="providers">처리 위탁과 국외 이전</h2>
+          <p>앱은 다음 서비스를 이용합니다. 각 회사는 자체 개인정보 처리 방침에 따라 정보를 처리합니다.</p>
+          <table class="road-table">
+            <thead>
+              <tr>
+                <th scope="col">받는 자</th>
+                <th scope="col">목적</th>
+                <th scope="col">항목</th>
+                <th scope="col">국가</th>
+                <th scope="col">시기와 방법</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="받는 자">Google LLC (Firebase Analytics, Firebase Cloud Messaging)</td>
+                <td data-label="목적">앱 사용 통계, 푸시 알림</td>
+                <td data-label="항목">앱 사용 통계, 앱 인스턴스 ID, 푸시 알림 토큰</td>
+                <td data-label="국가">미국 등 Google 데이터센터 소재국</td>
+                <td data-label="시기와 방법">동의·허용 후 앱 사용 중 네트워크로 전송</td>
+              </tr>
+              <tr>
+                <td data-label="받는 자">카카오모빌리티 (카카오내비 SDK)</td>
+                <td data-label="목적">길안내, 장소 검색, 교통 정보</td>
+                <td data-label="항목">현재 위치, 출발지·목적지, 경로, 검색어</td>
+                <td data-label="국가">대한민국</td>
+                <td data-label="시기와 방법">길안내·검색을 사용할 때 네트워크로 전송</td>
+              </tr>
+              <tr>
+                <td data-label="받는 자">Apple Inc. (iCloud, Apple 지도, Apple 푸시 알림 서비스)</td>
+                <td data-label="목적">주행 기록 동기화, 주변 시설 조회, 알림 전달</td>
+                <td data-label="항목">주행 기록, 도착 위치, 기기 토큰</td>
+                <td data-label="국가">미국 등 Apple 데이터센터 소재국</td>
+                <td data-label="시기와 방법">기능을 켜거나 사용할 때 네트워크로 전송</td>
+              </tr>
+            </tbody>
+          </table>
+          <ul>
+            <li>Google 개인정보처리방침: <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a>
+          </li>
+            <li>Firebase 개인정보 보호: <a href="https://firebase.google.com/support/privacy">https://firebase.google.com/support/privacy</a>
+          </li>
+            <li>카카오모빌리티 개인정보처리방침: 카카오모빌리티 웹사이트(<a href="https://www.kakaomobility.com">https://www.kakaomobility.com</a>)에서 확인할 수 있습니다.</li>
+            <li>Apple 개인정보 처리방침: <a href="https://www.apple.com/kr/legal/privacy/">https://www.apple.com/kr/legal/privacy/</a>
+          </li>
+          </ul>
+          <p>이전을 원하지 않으면 앱 사용 통계와 알림을 끄고, iCloud 동기화와 주변 시설 조회를 끄고, 길안내·검색을 사용하지 않으면 됩니다. 이 경우 해당 기능을 사용할 수 없습니다.</p>
+          <h2 id="retention">보유 기간과 파기</h2>
+          <ul>
+            <li>기기에 저장한 정보는 이용자가 앱에서 삭제하거나 앱을 삭제할 때까지 보관합니다.</li>
+            <li>iCloud에 저장한 주행 기록은 이용자가 앱에서 기록을 삭제하거나 iCloud 설정에서 앱 데이터를 삭제할 때까지 보관합니다.</li>
+            <li>앱 사용 통계는 Google Analytics의 보존 기간 설정(최대 14개월)에 따라 보관한 뒤 삭제됩니다.</li>
+            <li>푸시 알림 토큰은 알림을 끄거나 앱을 삭제하면 더 이상 사용하지 않으며, Firebase의 정책에 따라 삭제됩니다.</li>
+          </ul>
+          <h2 id="choices">이용자의 권리와 행사 방법</h2>
+          <p>이용자는 언제든지 다음을 할 수 있습니다.</p>
+          <ul>
+            <li>앱 사용 통계 동의 철회: 앱 설정에서 '사용 통계 공유'를 끕니다.</li>
+            <li>알림 해제: 앱 설정 또는 iOS 설정 › 알림에서 끕니다.</li>
+            <li>위치·블루투스·모션 권한 변경: iOS 설정 › Roadmo에서 변경합니다.</li>
+            <li>경로·모션 기록, iCloud 동기화, 주변 시설 조회 해제: 앱의 기록 설정에서 '위치·경로 저장', '모션·고도 변화 저장', 'iCloud 동기화', '도착지 주변 시설 조회'를 끕니다.</li>
+            <li>주행 기록과 진단 로그 삭제: 앱에서 삭제합니다. 앱을 삭제하면 기기에 저장된 정보가 모두 삭제됩니다.</li>
+            <li>개인정보 열람·정정·삭제·처리정지 요청: 아래 연락처로 요청합니다. 개발자는 이용자를 식별하는 계정을 운영하지 않으므로, Firebase에 저장된 통계 삭제를 요청할 때는 앱 설정에 표시되는 정보 등 확인 가능한 정보를 함께 보내 주세요.</li>
+          </ul>
+          <h2 id="children">아동의 개인정보</h2>
+          <p>앱은 만 14세 미만 아동을 대상으로 하지 않으며, 아동의 개인정보를 알면서 수집하지 않습니다.</p>
+          <h2 id="safeguards">안전성 확보 조치</h2>
+          <ul>
+            <li>휴대폰 키 등 암호 키는 iOS 키체인에 저장하고 기기 밖으로 보내지 않습니다.</li>
+            <li>기기에 저장한 데이터는 iOS 데이터 보호 기능으로 보호됩니다.</li>
+            <li>진단 로그와 사용 통계에는 위치 좌표, 목적지 이름, 암호 키를 넣지 않습니다.</li>
+            <li>필요한 기능을 켠 경우에만 정보를 처리합니다.</li>
+          </ul>
+          <h2 id="contact">개인정보 보호책임자</h2>
+          <ul>
+            <li>책임자: Junwhan Oh</li>
+            <li>이메일 <!--email_off--><a href="mailto:smallmiro@gmail.com">smallmiro@gmail.com</a><!--/email_off-->
+          </li>
+          </ul>
+          <p>개인정보 침해에 관한 상담이 필요하면 다음 기관에 문의할 수 있습니다.</p>
+          <ul>
+            <li>개인정보침해신고센터: privacy.kisa.or.kr, 국번 없이 118</li>
+            <li>개인정보분쟁조정위원회: www.kopico.go.kr, 1833-6972</li>
+            <li>대검찰청 사이버수사과: www.spo.go.kr, 국번 없이 1301</li>
+            <li>경찰청 사이버수사국: ecrm.police.go.kr, 국번 없이 182</li>
+          </ul>
+          <h2 id="changes">방침의 변경</h2>
+          <p>이 방침을 변경하면 시행 7일 전에 이 페이지에 알립니다. 이용자의 권리에 중요한 변경은 30일 전에 알립니다.</p>
+        </article>
+      </div>
+    </main>
+  </body>
+</html>
