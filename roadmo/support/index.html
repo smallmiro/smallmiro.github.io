@@ -26,24 +26,25 @@
           </div>
         </nav>
         <article class="road-prose" aria-label="Roadmo Support">
-          <p>Get help connecting your Tesla, using the dashboard or finding a trip record. Roadmo works with a Bluetooth phone key on iPhone. On iPad, you can review trips synced through iCloud.</p>
+          <p>Get help connecting your Tesla, using the dashboard or finding a trip record. Roadmo works with a Bluetooth phone key on iPhone. On iPad, you can review trips synced through iCloud. The app’s interface is currently in Korean, and navigation is available in South Korea.</p>
           <h2 id="contact">Contact support</h2>
           <p>For general questions about the app, visit <a href="https://github.com/smallmiro/www/discussions/categories/q-a">Roadmo support on GitHub Q&amp;A</a>. Send privacy requests by email.</p>
-          <p>Email Junhwan Oh at <!--email_off--><a href="mailto:mirolab.dev@gmail.com?subject=Roadmo%20support">mirolab.dev@gmail.com</a><!--/email_off-->. Include your iPhone or iPad model, OS and Roadmo versions, vehicle model and year, and the time and screen where the problem occurred. A screenshot can help. You can find the app version in iOS Settings → General → iPhone Storage → Roadmo.</p>
+          <p>Email Junhwan Oh at <!--email_off--><a href="mailto:mirolab.dev@gmail.com?subject=Roadmo%20support">mirolab.dev@gmail.com</a><!--/email_off-->. Include your iPhone or iPad model, OS and Roadmo versions, vehicle model and year, and the time and screen where the problem occurred. A screenshot can help. You can find and copy the app version under Settings → App info → Build version in Roadmo.</p>
           <p>Please leave out location coordinates, home or work addresses, and your full vehicle identification number (VIN). If the VIN is relevant, include only its last four characters.</p>
           <h2 id="setup">Set up your phone key</h2>
-          <p>You’ll need an iPhone running iOS 27.2 or later, a Tesla that supports Bluetooth phone keys, and the vehicle’s key card.</p>
+          <p>You’ll need an iPhone running iOS 27.2 or later, a Tesla that supports Bluetooth phone keys, and the vehicle’s key card. An iPad can show trips synced through iCloud.</p>
           <ol>
-            <li>Open Roadmo and allow location access during setup. Choose Always to continue navigation when the screen turns off.</li>
-            <li>Allow Bluetooth, then enter the vehicle name and VIN in the app.</li>
-            <li>Start phone key registration. Place the key card on the vehicle’s wireless charging pad and approve the request on the vehicle display.</li>
-            <li>Once the key is registered, the home screen shows battery level, range and lock status.</li>
+            <li>Open Roadmo, start setup and allow location access. Choose Always to continue navigation and route recording while the screen is off or another app is open.</li>
+            <li>Allow Bluetooth, then enter the vehicle name and 17-character VIN in the app.</li>
+            <li>Near the vehicle, start the vehicle search. Once connected, place the key card on the vehicle’s wireless charging pad and approve the request on the vehicle display.</li>
+            <li>Once the key is registered, choose whether to allow notifications. The home screen then shows battery level, range and lock status.</li>
           </ol>
           <p>To open trip history without a vehicle, choose the history-only option during setup. You can resume location and vehicle setup later in Settings.</p>
+          <p>Automatic trip recording, location and route recording, motion and elevation recording, and iCloud sync are on by default. You can turn them off in the app’s trip and data settings.</p>
           <h2 id="faq">Frequently asked questions</h2>
           <details class="road-faq">
             <summary>Why won’t my iPhone connect to the vehicle?</summary>
-            <p>Stand near the vehicle, turn on Bluetooth and check Bluetooth access for Roadmo in iOS Settings. Roadmo leaves a sleeping vehicle asleep. Open a door or wake it using the Tesla app, then try again. To resume phone key registration, open the vehicle’s details in Roadmo’s vehicle settings.</p>
+            <p>Stand near the vehicle, turn on Bluetooth and check Bluetooth access for Roadmo in iOS Settings. Roadmo leaves a sleeping vehicle asleep. Open a door or wake it using the Tesla app, then try again. Roadmo connects only to the vehicle that matches the saved VIN, so check the VIN in the vehicle’s details. To resume phone key registration, open the vehicle’s details in Roadmo’s vehicle settings. To connect automatically when the app opens, turn on auto-connect in the connection and permissions settings.</p>
           </details>
           <details class="road-faq">
             <summary>What if phone key registration times out?</summary>
@@ -58,20 +59,24 @@
             <p>Lock, unlock, trunk and frunk controls require a registered key, a fresh vehicle status and a stationary vehicle in Park. The frunk can only be opened remotely.</p>
           </details>
           <details class="road-faq">
+            <summary>Can I use Siri to open the trunk or charge port?</summary>
+            <p>On iPhone, say the app name with the command, for example “Roadmo, open the trunk” in Korean. Siri can open or close the trunk, open the frunk, and open or close the charge port. Your iPhone must be unlocked, Roadmo must already be connected to the vehicle, and the vehicle must be stationary in Park. Siri asks you to confirm trunk and frunk commands. If Roadmo is not connected, open the app and connect first.</p>
+          </details>
+          <details class="road-faq">
             <summary>How do I remove a phone key from the vehicle?</summary>
             <p>Removing the vehicle from Roadmo leaves the phone key registered in the vehicle. Remove it from the key list in the Locks menu on the vehicle display.</p>
           </details>
           <details class="road-faq">
             <summary>Where can I use navigation?</summary>
-            <p>Kakao Navi provides navigation in South Korea. In the driving tab, search for a place or choose a favorite or recent destination. The app can also synchronize a destination set in the vehicle. Adjust voice guidance and camera alerts in the app’s voice and guidance settings.</p>
+            <p>Kakao Navi provides navigation in South Korea. In the driving tab, search for a place or choose a favorite or recent destination. Turn on destination sync in the vehicle’s details to follow a destination set in the vehicle. Adjust voice guidance and camera alerts in the app’s voice and guidance settings.</p>
           </details>
           <details class="road-faq">
             <summary>Why is a trip missing or marked incomplete?</summary>
-            <p>Turn on automatic recording in the app’s trip and data settings. Trips are recorded while connected to the vehicle. A lost connection during a drive can leave gaps in the record.</p>
+            <p>Turn on automatic trip recording in the app’s trip and data settings. While connected, a trip starts when the vehicle moves and ends when you park and open the driver’s door. A lost connection or missing vehicle data during a drive marks the trip as partially missing.</p>
           </details>
           <details class="road-faq">
             <summary>How can I see trips on another iPhone or iPad?</summary>
-            <p>Sign in to the same Apple Account on both devices and enable iCloud sync in Roadmo’s trip and data settings on each device.</p>
+            <p>Sign in to the same Apple Account on both devices and check that iCloud sync is on in Roadmo’s trip and data settings. It is on by default. If trips don’t appear, check that iCloud Drive and Roadmo’s iCloud access are allowed in the device settings.</p>
           </details>
           <details class="road-faq">
             <summary>How do I move to a new device or reinstall Roadmo?</summary>
@@ -83,10 +88,10 @@
           </details>
           <details class="road-faq">
             <summary>How do I turn off usage statistics?</summary>
-            <p>Open the app’s privacy settings and turn off usage sharing.</p>
+            <p>Turn off usage sharing in the privacy section of Roadmo’s settings.</p>
           </details>
           <h2 id="privacy">Privacy and data</h2>
-          <p>Roadmo does not require an account. Delete trips in the app’s trip and data settings. The <a href="../privacy/">Roadmo Privacy Policy</a> explains what stays on your device, what an optional service receives, and how to delete records.</p>
+          <p>Roadmo does not require an account. Delete a trip from its details, or delete all saved trips in the app’s trip and data settings. With iCloud sync on, deletions also apply on your other devices. The <a href="../privacy/">Roadmo Privacy Policy</a> explains what stays on your device, what an optional service receives, and how to delete records.</p>
           <h2 id="safety">Safe use</h2>
           <p>Set your destination before driving and use Roadmo’s controls while parked. Follow road signs, traffic laws and actual road conditions. If Roadmo and your vehicle show different information, rely on the vehicle display.</p>
           <p>Roadmo is independent of Tesla, Inc. and is not endorsed by Tesla. Tesla, Model 3 and Model Y are trademarks of Tesla, Inc.</p>

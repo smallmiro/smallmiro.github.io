@@ -12,6 +12,7 @@ HEADER = Template((TEMPLATES / "site-header.html").read_text(encoding="utf-8"))
 FOOTER = Template((TEMPLATES / "site-footer.html").read_text(encoding="utf-8"))
 ASSETS = TEMPLATES.parent / "assets"
 LAYOUT_CSS = "layout.css?v=" + sha256((ASSETS / "layout.css").read_bytes()).hexdigest()[:12]
+LAYOUT_JS = "layout.js?v=" + sha256((ASSETS / "layout.js").read_bytes()).hexdigest()[:12]
 HOME_PATHS = {"en": "", "ko": "ko/", "ja": "ja/"}
 ROADMO_SECTIONS = ("roadmo/", "roadmo/support/", "roadmo/privacy/")
 ROADMO_MENU = {
@@ -119,7 +120,7 @@ def render_layout(page, section, lang):
     language_root = (root + "/" + section).rstrip("/")
     header, footer = navigation(section, lang, root, language_root)
     assets = (f'<link rel="stylesheet" href="{root}/assets/{LAYOUT_CSS}">\n'
-              f'<script defer src="{root}/assets/layout.js"></script>\n')
+              f'<script defer src="{root}/assets/{LAYOUT_JS}"></script>\n')
     return (page.replace("</head>", assets + "</head>", 1)
             .replace("<body>", "<body>\n" + header, 1)
             .replace("<main", '<main id="ml-content" tabindex="-1"', 1)

@@ -1,9 +1,10 @@
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from scripts.build_site import SOURCE, build_site
+from scripts.build_site import ROOT, SOURCE, build_site
 
 NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
 
@@ -13,6 +14,9 @@ class SitemapTests(unittest.TestCase):
         upstream = ET.parse(SOURCE / "website/sitemap.xml")
         upstream_urls = [node.text for node in upstream.findall("s:url/s:loc", NS)]
         base = "https://www.mirolab.dev/"
+        shallow = subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", "--is-shallow-repository"], text=True
+        ).strip() == "true"
         for deployment in (base, "https://smallmiro.github.io/", "https://smallmiro.github.io/www/"):
             with self.subTest(deployment=deployment), tempfile.TemporaryDirectory() as folder:
                 site = Path(folder) / "site"
@@ -38,6 +42,11 @@ class SitemapTests(unittest.TestCase):
                                   if a.get("rel") == "alternate"}
                     group = groups[entry.findtext("s:loc", namespaces=NS)]
                     self.assertEqual(alternates, {**group, "x-default": group["en"]})
+                    path = entry.findtext("s:loc", namespaces=NS).removeprefix(base) + "index.html"
+                    expected_date = None if shallow else subprocess.check_output(
+                        ["git", "-C", str(ROOT), "log", "-1", "--format=%cs", "--", path], text=True
+                    ).strip() or None
+                    self.assertEqual(entry.findtext("s:lastmod", namespaces=NS), expected_date)
                 project = ET.parse(site / "mcctl/sitemap.xml")
                 pages = [node.text for node in project.findall("s:url/s:loc", NS)]
                 self.assertTrue(upstream_urls)
