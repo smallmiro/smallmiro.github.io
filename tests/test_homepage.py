@@ -1,3 +1,4 @@
+import json
 import re
 import tempfile
 import unittest
@@ -82,6 +83,42 @@ class HomepageTests(unittest.TestCase):
                     self.assertEqual(switches, {key: base + dest for key, dest in home.items()})
                     actions = [urljoin(location, a["href"]) for a in anchors if "hreflang" not in a]
                     self.assertEqual(actions, [base + project[lang]])
+
+    def test_search_metadata_matches_translated_content(self):
+        base = "https://www.mirolab.dev/"
+        languages = {"en": base, "ko": base + "ko/", "ja": base + "ja/", "x-default": base}
+        guide = (self.site / "llms.txt").read_text(encoding="utf-8")
+        self.assertIn(base + "mcctl/llms.txt", guide)
+        for lang, path in (("en", ""), ("ko", "ko/"), ("ja", "ja/")):
+            with self.subTest(lang=lang):
+                url = base + path
+                page = (self.site / path / "index.html").read_text(encoding="utf-8")
+                parser = HomepageParser()
+                parser.feed(page)
+                links = [a for tag, a in parser.elements if tag == "link"]
+                self.assertEqual([a["href"] for a in links if a["rel"] == "canonical"], [url])
+                self.assertEqual({a["hreflang"]: a["href"] for a in links if a["rel"] == "alternate"}, languages)
+                meta = {a.get("property", a.get("name")): a.get("content")
+                        for tag, a in parser.elements if tag == "meta"}
+                self.assertEqual(meta["og:url"], url)
+                self.assertEqual(meta["og:description"], meta["description"])
+                self.assertEqual(meta["og:locale"].split("_")[0], lang)
+                self.assertEqual(meta["twitter:card"], "summary_large_image")
+                self.assertTrue((self.site / meta["og:image"].removeprefix(base)).is_file())
+                graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)[1])
+                site, webpage = graph["@graph"]
+                self.assertEqual(site["@type"], "WebSite")
+                self.assertEqual(webpage["@type"], "WebPage")
+                self.assertEqual(webpage["isPartOf"]["@id"], site["@id"])
+                self.assertEqual(webpage["url"], url)
+                self.assertEqual(webpage["inLanguage"], lang)
+                self.assertEqual(webpage["description"], meta["description"])
+                self.assertEqual(webpage["name"], meta["og:title"])
+                self.assertIn(f'({url})', guide)
+                self.assertIn(f'({base}mcctl/{path})', guide)
+                project = (self.site / "mcctl" / path / "index.html").read_text(encoding="utf-8")
+                project_graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', project, re.S)[1])
+                self.assertIn(webpage["mentions"]["@id"], [n["@id"] for n in project_graph["@graph"]])
 
     def test_mcctl_renders_native_language_pages(self):
         languages = {"en": "", "ko": "ko/", "ja": "ja/"}

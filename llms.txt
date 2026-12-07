@@ -1,0 +1,17 @@
+# MiroLab
+
+> MiroLab publishes open-source projects. Its homepage is under construction. The available project, mcctl (Minecraft Server Manager), is an open-source command-line tool and web console for running Minecraft Java Edition servers in Docker.
+
+## MiroLab
+
+- [English](https://www.mirolab.dev/): Default homepage.
+- [한국어](https://www.mirolab.dev/ko/): MiroLab의 오픈소스 프로젝트를 한국어로 소개합니다.
+- [日本語](https://www.mirolab.dev/ja/): MiroLab のオープンソースプロジェクトを日本語で紹介します。
+
+## Minecraft Server Manager (mcctl)
+
+- [English overview](https://www.mirolab.dev/mcctl/): Features, getting started and frequently asked questions.
+- [한국어 소개](https://www.mirolab.dev/mcctl/ko/): mcctl 기능, 시작 방법, 자주 묻는 질문입니다.
+- [日本語の紹介](https://www.mirolab.dev/mcctl/ja/): mcctl の機能、導入方法、よくある質問を紹介します。
+- [mcctl project guide](https://www.mirolab.dev/mcctl/llms.txt): Installation, supported platforms and project documentation, maintained in the upstream repository.
+- [Source and releases](https://github.com/smallmiro/minecraft-server-manager): Source code, release notes and issue tracker.
