@@ -1,0 +1,42 @@
+import tempfile
+import unittest
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+from scripts.build_site import SOURCE, build_site
+
+NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
+
+
+class SitemapTests(unittest.TestCase):
+    def test_sitemap_index_and_pages_for_each_deployment(self):
+        upstream = ET.parse(SOURCE / "website/sitemap.xml")
+        upstream_urls = [node.text for node in upstream.findall("s:url/s:loc", NS)]
+        for base in ("https://www.mirolab.dev/", "https://smallmiro.github.io/",
+                     "https://smallmiro.github.io/www/"):
+            with self.subTest(base=base), tempfile.TemporaryDirectory() as folder:
+                site = Path(folder) / "site"
+                build_site(site, base)
+                index = ET.parse(site / "sitemap.xml")
+                self.assertEqual(index.getroot().tag, "{%s}sitemapindex" % NS["s"])
+                children = [node.text for node in index.findall("s:sitemap/s:loc", NS)]
+                self.assertEqual(children, [base + "homepage-sitemap.xml", base + "mcctl/sitemap.xml"])
+                self.assertIn("Sitemap: " + base + "sitemap.xml", (site / "robots.txt").read_text().splitlines())
+                home = ET.parse(site / "homepage-sitemap.xml")
+                languages = {"en": base, "ko": base + "ko/", "ja": base + "ja/"}
+                self.assertCountEqual([node.text for node in home.findall("s:url/s:loc", NS)], languages.values())
+                for entry in home.findall("s:url", NS):
+                    alternates = {a.get("hreflang"): a.get("href") for a in entry.findall("x:link", NS)
+                                  if a.get("rel") == "alternate"}
+                    self.assertEqual(alternates, {**languages, "x-default": base})
+                project = ET.parse(site / "mcctl/sitemap.xml")
+                pages = [node.text for node in project.findall("s:url/s:loc", NS)]
+                self.assertTrue(upstream_urls)
+                self.assertEqual(pages, [url.replace("https://mcctl.mirolab.dev/", base + "mcctl/")
+                                         for url in upstream_urls])
+                for url in pages:
+                    self.assertTrue(url.startswith(base + "mcctl/"), url)
+                    page = site / url.removeprefix(base)
+                    if url.endswith("/"):
+                        page = page / "index.html"
+                    self.assertIn(f'<link rel="canonical" href="{url}">', page.read_text(encoding="utf-8"))

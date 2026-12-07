@@ -32,19 +32,22 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 origin refs/heads/main
           git checkout --detach FETCH_HEAD
+      - name: Read the public Pages URL for sitemap links
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)
+          echo "PAGES_BASE_URL=https://${site#*://}" >> "$GITHUB_ENV"
       - name: Build and test the Pages site
         run: |
           python3 -B scripts/build_site.py
           python3 -B -m unittest discover -s tests -v
       - name: Check for changes since the last publication
         id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           publish=true
           if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
-            site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)
-            if curl -fsSL --max-time 30 "${site%/}/mcctl/source.json" -o "$RUNNER_TEMP/live.json" &&
+            if curl -fsSL --max-time 30 "${PAGES_BASE_URL%/}/mcctl/source.json" -o "$RUNNER_TEMP/live.json" &&
                jq -e --slurpfile next _site/mcctl/source.json \
                  '.homepage_commit == $next[0].homepage_commit and .website_tree == $next[0].website_tree' \
                  "$RUNNER_TEMP/live.json" > /dev/null; then
