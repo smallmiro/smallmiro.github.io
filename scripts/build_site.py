@@ -23,7 +23,7 @@ SOURCE = ROOT / "_sources" / "minecraft-server-manager"
 PUBLIC_URL = "https://www.mirolab.dev/"
 MCCTL_URL = "https://mcctl.mirolab.dev/"
 HOME_PATHS = site_layout.HOME_PATHS
-LOCAL_SECTIONS = ("", "roadmo/")
+LOCAL_SECTIONS = ("", *site_layout.ROADMO_SECTIONS)
 LOCALES = {"en": "en_US", "ko": "ko_KR", "ja": "ja_JP"}
 GTM_URL = "https://www.googletagmanager.com/gtm.js?id=GTM-WCM6VPFN"
 # Upstream assumes it owns /. Use relative paths so the same artifact works
@@ -84,6 +84,7 @@ def build_local_page(section, lang, base_url):
     if not head.title or not head.description:
         raise ValueError(f"Missing title or description for {lang}")
     section_url = base_url + section
+    is_roadmo = section in site_layout.ROADMO_SECTIONS
     page_url = section_url + HOME_PATHS[lang]
     metadata = [f'<link rel="canonical" href="{page_url}">']
     for language, path in {**HOME_PATHS, "x-default": HOME_PATHS["en"]}.items():
@@ -92,10 +93,10 @@ def build_local_page(section, lang, base_url):
     for prop, value in {
         "og:type": "website", "og:site_name": "MiroLab", "og:url": page_url,
         "og:locale": LOCALES[lang], "og:title": head.title, "og:description": head.description,
-        "og:image": base_url + ("assets/roadmo/trip-report.webp" if section == "roadmo/" else "assets/mirolab-social.png"),
-        "og:image:alt": "Roadmo" if section == "roadmo/" else "MiroLab",
-        "og:image:width": "1600" if section == "roadmo/" else "1200",
-        "og:image:height": "900" if section == "roadmo/" else "630",
+        "og:image": base_url + ("assets/roadmo/trip-report.webp" if is_roadmo else "assets/mirolab-social.png"),
+        "og:image:alt": "Roadmo" if is_roadmo else "MiroLab",
+        "og:image:width": "1600" if is_roadmo else "1200",
+        "og:image:height": "900" if is_roadmo else "630",
     }.items():
         metadata.append(f'<meta property="{prop}" content="{escape(value)}">')
     metadata.append('<meta name="twitter:card" content="summary_large_image">')

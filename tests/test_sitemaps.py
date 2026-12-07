@@ -28,14 +28,15 @@ class SitemapTests(unittest.TestCase):
                 self.assertIn("Allow: /", wildcard_group)
                 self.assertIn("Sitemap: " + base + "sitemap.xml", robots.splitlines())
                 home = ET.parse(site / "homepage-sitemap.xml")
-                languages = {"en": base, "ko": base + "ko/", "ja": base + "ja/"}
-                roadmo = {lang: url.replace(base, base + "roadmo/", 1) for lang, url in languages.items()}
-                self.assertCountEqual([node.text for node in home.findall("s:url/s:loc", NS)],
-                                      [*languages.values(), *roadmo.values()])
+                groups = {}
+                for section in ("", "roadmo/", "roadmo/support/", "roadmo/privacy/"):
+                    group = {lang: base + section + path for lang, path in (("en", ""), ("ko", "ko/"), ("ja", "ja/"))}
+                    groups.update((url, group) for url in group.values())
+                self.assertCountEqual([node.text for node in home.findall("s:url/s:loc", NS)], groups)
                 for entry in home.findall("s:url", NS):
                     alternates = {a.get("hreflang"): a.get("href") for a in entry.findall("x:link", NS)
                                   if a.get("rel") == "alternate"}
-                    group = roadmo if entry.findtext("s:loc", namespaces=NS) in roadmo.values() else languages
+                    group = groups[entry.findtext("s:loc", namespaces=NS)]
                     self.assertEqual(alternates, {**group, "x-default": group["en"]})
                 project = ET.parse(site / "mcctl/sitemap.xml")
                 pages = [node.text for node in project.findall("s:url/s:loc", NS)]
