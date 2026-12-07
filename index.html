@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="MiroLab의 오픈소스 프로젝트와 Minecraft Server Manager를 소개합니다.">
+    <title>MiroLab · 오픈소스 프로젝트</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Noto+Sans+KR:wght@400;500;700;800&amp;display=swap">
+    <link rel="stylesheet" href="./assets/site.css">
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="./"><img src="./favicon.svg" alt=""> MiroLab</a>
+        <nav class="nav" aria-label="주 메뉴"><a href="#projects">프로젝트</a></nav>
+        <div class="top-right"><a class="gh" href="https://github.com/smallmiro">GitHub ↗</a></div>
+      </div>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="intro">
+        <img class="hero-bg" src="./assets/hero-world.webp" width="1920" height="960" alt="">
+        <span class="hero-credit">mcctl로 운영하는 월드의 BlueMap 렌더링</span>
+        <div class="wrap">
+          <span class="eyebrow"><i class="led" aria-hidden="true"></i> MiroLab</span>
+          <h1 id="intro">직접 만들어 쓰는<br><em>오픈소스 도구.</em></h1>
+          <p class="lead">MiroLab은 직접 운영하며 만든 도구를 공개합니다. 첫 프로젝트는
+            마인크래프트 서버를 한곳에서 관리하는 <b>Minecraft Server Manager</b>입니다.</p>
+          <div class="actions">
+            <a class="btn" href="#projects">프로젝트 살펴보기 ↓</a>
+            <a class="btn ghost" href="https://github.com/smallmiro/minecraft-server-manager">소스 코드 ↗</a>
+          </div>
+        </div>
+      </section>
+      <section id="projects" aria-labelledby="project-name">
+        <div class="wrap">
+          <div class="head">
+            <div>
+              <h2 id="project-name">Minecraft Server Manager</h2>
+              <p class="sub">Docker로 여러 마인크래프트 자바 서버를 운영하고, 웹 콘솔에서 월드와 접속자 현황을 확인할 수 있습니다.</p>
+            </div>
+            <a class="btn ghost" href="https://mcctl.mirolab.dev/ko/">프로젝트 홈페이지 ↗</a>
+          </div>
+          <figure class="window">
+            <figcaption class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>mcctl / 웹 콘솔</figcaption>
+            <img src="./assets/dashboard.webp" width="2160" height="1350" alt="실행 중인 서버와 접속자 수, CPU 및 메모리 사용량을 보여 주는 대시보드" loading="lazy">
+          </figure>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap foot-top">
+        <span>MiroLab · smallmiro</span>
+        <a href="https://github.com/smallmiro/www">홈페이지 저장소 ↗</a>
+      </div>
+    </footer>
+  </body>
+</html>

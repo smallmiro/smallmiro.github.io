@@ -1,0 +1,26 @@
+---
+name: deploy-pages
+description: Use when releasing smallmiro/www from develop to main on GitHub Pages or verifying which homepage is live.
+---
+
+# Deploy the MiroLab homepage
+
+Run from the repository root. For a verification-only request, get the latest successful Pages run's SHA with `gh run list --workflow "pages build and deployment" --branch main --status success --limit 1 --json headSha --jq '.[0].headSha'`, or use the revision the user specifies. Compare it with the public site as described in step 5. For a release, use the following sequence.
+
+1. Fetch `origin`, review `git status --short --branch` and the intended changes on `develop`. Run `python3 -B -m unittest discover -s tests -v`. For visual changes, preview the site with `python3 -m http.server 8000 --bind 127.0.0.1` and inspect the changed layout and links.
+2. Push the tested `develop` commit. Open or reuse the release PR with base `main` and head `develop`. Verify its head matches the tested commit. Wait for the **Check homepage / homepage** job to succeed. If the PR head changes, test the updated revision.
+3. When the user requests production deployment, merge the PR using a merge commit. With GitHub CLI, use `gh pr merge <number> --merge --match-head-commit <tested-sha>`. Keep `develop` for the next release. Read the resulting revision with `gh pr view <number> --json mergeCommit --jq .mergeCommit.oid`.
+4. In Actions, find **pages build and deployment** on `main` for that merge revision. Use `gh run list --branch main --commit <merge-sha>` and `gh run watch <run-id> --exit-status`. Allow time for the run to appear. A failed job can be inspected with `gh run view <run-id> --log-failed`.
+5. Read the active public URL with `gh api repos/smallmiro/www/pages --jq .html_url`. Verify the merged HTML and any changed assets against their public responses. For the homepage, set `revision` to the merge SHA, then run:
+
+   ```sh
+   set -e
+   site_url=$(gh api repos/smallmiro/www/pages --jq .html_url)
+   git fetch origin main
+   work_dir=$(mktemp -d)
+   git show "${revision}:index.html" > "$work_dir/expected.html"
+   curl -fsSL --max-time 30 "${site_url%/}/?rev=${revision}" -o "$work_dir/live.html"
+   cmp "$work_dir/expected.html" "$work_dir/live.html"
+   ```
+
+Report the PR, merge revision, Pages run, and verified URL. If HTTPS or DNS is pending, report the successful GitHub deployment and the outstanding public check separately.
