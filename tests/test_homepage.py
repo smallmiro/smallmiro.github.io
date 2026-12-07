@@ -2,6 +2,7 @@ import json
 import re
 import tempfile
 import unittest
+from xml.etree import ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
@@ -38,6 +39,33 @@ class HomepageTests(unittest.TestCase):
         self.assertTrue(elements["html"].get("lang"))
         for tag in ("title", "main", "h1"):
             self.assertIn(tag, elements)
+
+    def test_every_sitemap_entry_matches_its_indexable_html(self):
+        base = "https://www.mirolab.dev/"
+        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
+        indexed = set()
+        for child in ET.parse(self.site / "sitemap.xml").findall("s:sitemap/s:loc", ns):
+            sitemap = ET.parse(self.site / child.text.removeprefix(base))
+            for entry in sitemap.findall("s:url", ns):
+                url = entry.findtext("s:loc", namespaces=ns)
+                with self.subTest(url=url):
+                    self.assertNotIn(url, indexed)
+                    indexed.add(url)
+                    path = self.site / url.removeprefix(base) / "index.html"
+                    parser = HomepageParser()
+                    parser.feed(path.read_text())
+                    links = [a for t, a in parser.elements if t == "link"]
+                    self.assertEqual([a["href"] for a in links if a["rel"] == "canonical"], [url])
+                    alternates = {a.get("hreflang"): a.get("href") for a in entry.findall("x:link", ns)}
+                    self.assertEqual({a["hreflang"]: a["href"] for a in links if "hreflang" in a}, alternates)
+                    self.assertEqual(alternates[dict(parser.elements)["html"]["lang"]], url)
+                    self.assertEqual(sum(t == "h1" for t, _ in parser.elements), 1)
+                    for tag, attrs in parser.elements:
+                        if tag == "meta" and attrs.get("name") in {"robots", "googlebot"}:
+                            self.assertNotRegex(attrs["content"].lower(), r"\b(noindex|none)\b")
+        published = {base + path.relative_to(self.site).as_posix().removesuffix("index.html")
+                     for path in self.site.rglob("index.html") if path != self.site / "en/index.html"}
+        self.assertEqual(indexed, published)
 
     def test_local_links_and_assets_resolve(self):
         for site_url in SITE_URLS:
@@ -192,7 +220,9 @@ class HomepageTests(unittest.TestCase):
                 self.assertEqual(meta["twitter:card"], "summary_large_image")
                 self.assertTrue((self.site / meta["og:image"].removeprefix(base)).is_file())
                 graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)[1])
-                site, webpage = graph["@graph"]
+                nodes = {node["@type"]: node for node in graph["@graph"]}
+                site, webpage = nodes["WebSite"], nodes["WebPage"]
+                self.assertEqual(site["publisher"]["@id"], nodes["Organization"]["@id"])
                 self.assertEqual(site["@type"], "WebSite")
                 self.assertEqual(webpage["@type"], "WebPage")
                 self.assertEqual(webpage["isPartOf"]["@id"], site["@id"])
@@ -223,12 +253,39 @@ class HomepageTests(unittest.TestCase):
                     loaders = [a for tag, a in parser.elements if tag == "script" and a.get("src") == container]
                     self.assertEqual(len(loaders), 1)
                     self.assertIn("async", loaders[0])
+                    context = json.loads(re.search(r'window.dataLayer.push\((\{"content_group"[^\n]+\})\)', head)[1])
+                    self.assertEqual(context, {"content_group": prefix.strip("/") or "home",
+                                               "site_language": language.strip("/") or "en"})
+                    self.assertLess(head.index('"content_group"'), head.index("event: 'gtm.js'"))
                     self.assertLess(head.index("event: 'gtm.js'"), head.index(container))
                     if prefix == "mcctl/":
                         for project_tag in project_tags:
                             self.assertIn(project_tag, head)
         redirect = (self.site / "en/index.html").read_text(encoding="utf-8")
         self.assertNotIn(container, redirect)
+
+    def test_roadmo_entity_and_citation_links(self):
+        base = "https://www.mirolab.dev/"
+        guide = (self.site / "roadmo/llms.txt").read_text()
+        self.assertIn(base + "roadmo/llms.txt", (self.site / "llms.txt").read_text())
+        for lang, path in (("en", ""), ("ko", "ko/"), ("ja", "ja/")):
+            for section in ("roadmo/", "roadmo/support/", "roadmo/privacy/"):
+                url = base + section + path
+                page = (self.site / section / path / "index.html").read_text()
+                graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)[1])
+                nodes = {node["@type"]: node for node in graph["@graph"]}
+                kind = "ContactPage" if section == "roadmo/support/" else "WebPage"
+                self.assertEqual(nodes[kind]["about"]["@id"], base + "roadmo/#app")
+                self.assertEqual(nodes[kind]["inLanguage"], lang)
+                self.assertEqual(nodes[kind]["url"], url)
+                self.assertIn(f"[{nodes[kind]['name']}]({url}): {nodes[kind]['description']}", guide)
+                self.assertIn(f'rel="describedby" type="text/plain" href="{base}roadmo/llms.txt"', page)
+                if section == "roadmo/":
+                    self.assertEqual(nodes["MobileApplication"]["@id"], nodes[kind]["mainEntity"]["@id"])
+                else:
+                    self.assertIn(f"({url}#contact)", guide)
+                for fragment in re.findall(re.escape(url) + r"#([\w-]+)\)", guide):
+                    self.assertIn(f'id="{fragment}"', page)
 
     def test_mcctl_renders_native_language_pages(self):
         languages = {"en": "", "ko": "ko/", "ja": "ja/"}

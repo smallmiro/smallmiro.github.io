@@ -13,3 +13,15 @@ for (const menu of document.querySelectorAll('.ml-project-menu')) {
     if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
   });
 }
+
+document.querySelector('.ml-grid#projects')?.addEventListener('click', (event) => {
+  const project = event.target.closest('a[href]')?.closest('[data-project]');
+  if (project && typeof window.gtag === 'function') {
+    window.gtag('event', 'select_content', {
+      content_type: 'project',
+      content_id: project.dataset.project,
+      content_group: 'home',
+      site_language: document.documentElement.lang,
+    });
+  }
+});
