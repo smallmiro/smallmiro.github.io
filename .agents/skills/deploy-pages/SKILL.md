@@ -16,12 +16,15 @@ Run from the repository root. For a verification-only request, read the publishe
    ```sh
    set -e
    site_url=$(gh api repos/smallmiro/www/pages --jq .html_url)
-   git fetch origin main
    work_dir=$(mktemp -d)
-   git show "${revision}:index.html" > "$work_dir/expected.html"
+   run_id=$(gh run list --branch main --commit "$revision" --workflow pages.yml --status success --json databaseId --jq '.[0].databaseId')
+   gh run download "$run_id" --name github-pages --dir "$work_dir"
+   tar -xOf "$work_dir/artifact.tar" ./index.html > "$work_dir/expected.html"
    curl -fsSL --max-time 30 "${site_url%/}/?rev=${revision}" -o "$work_dir/live.html"
    cmp "$work_dir/expected.html" "$work_dir/live.html"
    ```
+
+   If Cloudflare adds a script to the live HTML, inspect the difference and verify the title, canonical URL, language alternates, JSON-LD and visible text against the downloaded artifact.
 
 Report the PR, merge revision, Pages run, and verified URL. If HTTPS or DNS is pending, report the successful GitHub deployment and the outstanding public check separately.
 

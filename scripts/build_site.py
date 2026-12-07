@@ -6,7 +6,10 @@ import runpy
 import shutil
 import subprocess
 import tempfile
+from html import escape
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,6 +17,7 @@ SOURCE = ROOT / "_sources" / "minecraft-server-manager"
 PUBLIC_URL = "https://www.mirolab.dev/"
 MCCTL_URL = "https://mcctl.mirolab.dev/"
 HOME_PATHS = {"en": "", "ko": "ko/", "ja": "ja/"}
+LOCALES = {"en": "en_US", "ko": "ko_KR", "ja": "ja_JP"}
 # Upstream assumes it owns /. Use relative paths so the same artifact works
 # at /mcctl/, /www/mcctl/, and on the custom domain.
 HTML_ROOT_URL = re.compile(r"""(\b(?:href|src)\s*=\s*["'])/(?!/)""", re.IGNORECASE)
@@ -22,6 +26,65 @@ CSS_ROOT_URL = re.compile(r"""(\burl\(\s*["']?)/(?!/)""", re.IGNORECASE)
 
 def revision(repo, ref):
     return subprocess.check_output(["git", "-C", str(repo), "rev-parse", ref], text=True).strip()
+
+
+class HomepageHead(HTMLParser):
+    """Read the localized copy once for search results, link previews and JSON-LD."""
+
+    def __init__(self):
+        super().__init__()
+        self.in_title = False
+        self.title = ""
+        self.description = ""
+
+    def handle_starttag(self, tag, attrs):
+        self.in_title = tag == "title"
+        values = dict(attrs)
+        if tag == "meta" and values.get("name") == "description":
+            self.description = values["content"]
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
+
+
+def build_homepage(lang, base_url):
+    source = (ROOT / HOME_PATHS[lang] / "index.html").read_text(encoding="utf-8")
+    head = HomepageHead()
+    head.feed(source)
+    if not head.title or not head.description:
+        raise ValueError(f"Missing title or description for {lang}")
+    page_url = base_url + HOME_PATHS[lang]
+    metadata = [f'<link rel="canonical" href="{page_url}">']
+    for language, path in {**HOME_PATHS, "x-default": HOME_PATHS["en"]}.items():
+        metadata.append(f'<link rel="alternate" hreflang="{language}" href="{base_url}{path}">')
+    metadata.append(f'<link rel="describedby" type="text/plain" href="{base_url}llms.txt">')
+    for prop, value in {
+        "og:type": "website", "og:site_name": "MiroLab", "og:url": page_url,
+        "og:locale": LOCALES[lang], "og:title": head.title, "og:description": head.description,
+        "og:image": base_url + "assets/mirolab-social.png", "og:image:alt": "MiroLab",
+        "og:image:width": "1200", "og:image:height": "630",
+    }.items():
+        metadata.append(f'<meta property="{prop}" content="{escape(value)}">')
+    metadata.append('<meta name="twitter:card" content="summary_large_image">')
+    graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "WebSite", "@id": base_url + "#website", "url": base_url,
+             "name": "MiroLab", "inLanguage": list(HOME_PATHS)},
+            {"@type": "WebPage", "@id": page_url + "#webpage", "url": page_url,
+             "name": head.title, "description": head.description, "inLanguage": lang,
+             "isPartOf": {"@id": base_url + "#website"},
+             "mentions": {"@id": base_url + "mcctl/#software"}},
+        ],
+    }
+    payload = json.dumps(graph, ensure_ascii=False, indent=2).replace("<", r"\u003c")
+    metadata.append(f'<script type="application/ld+json">\n{payload}\n    </script>')
+    return source.replace("  </head>", "    " + "\n    ".join(metadata) + "\n  </head>", 1)
 
 
 def write_sitemaps(output, base_url):
@@ -51,16 +114,23 @@ def write_sitemaps(output, base_url):
 
 def build_site(output, base_url=PUBLIC_URL):
     base_url = base_url.rstrip("/") + "/"
+    if urlsplit(base_url).hostname == "smallmiro.github.io":
+        base_url = PUBLIC_URL
     builder = SOURCE / "website" / "build.py"
     if not builder.is_file():
         raise SystemExit("Initialize the mcctl source with: git submodule update --init")
 
     output.mkdir()
-    homepages = [path + "index.html" for path in HOME_PATHS.values()]
-    for asset in [*homepages, "en/index.html", "favicon.svg"]:
-        destination = output / asset
+    for lang, path in HOME_PATHS.items():
+        destination = output / path / "index.html"
         destination.parent.mkdir(exist_ok=True)
-        shutil.copy2(ROOT / asset, destination)
+        destination.write_text(build_homepage(lang, base_url), encoding="utf-8")
+    for name in ("en/index.html", "llms.txt"):
+        destination = output / name
+        destination.parent.mkdir(exist_ok=True)
+        source = (ROOT / name).read_text(encoding="utf-8")
+        destination.write_text(source.replace(PUBLIC_URL, base_url), encoding="utf-8")
+    shutil.copy2(ROOT / "favicon.svg", output / "favicon.svg")
     shutil.copytree(ROOT / "assets", output / "assets")
 
     mcctl = output / "mcctl"
