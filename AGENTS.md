@@ -2,7 +2,7 @@
 
 ## Project Structure
 
-MiroLab is a Korean-language static homepage hosted on GitHub Pages. Edit `index.html` for content and `assets/site.css` for layout and typography. Store page images under `assets/`. The design is adapted from the Minecraft Server Manager website. See the root README for the source revision and asset license.
+MiroLab is a static homepage hosted on GitHub Pages. Edit `index.html` (Korean), `en/index.html` (English), and `ja/index.html` (Japanese) for homepage content. All three share `assets/site.css` for layout and typography. Store page images under `assets/`. The design is adapted from the Minecraft Server Manager website. See the root README for the source revision and asset license.
 
 ## Local Development and Testing
 
