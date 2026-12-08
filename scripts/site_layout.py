@@ -27,6 +27,11 @@ DIRECTORY = {
     "ko": ("사이트", "자료", "사이트맵"),
     "ja": ("サイト", "リソース", "サイトマップ"),
 }
+SPONSOR_TITLES = {
+    "en": "Sponsor smallmiro",
+    "ko": "smallmiro 후원하기",
+    "ja": "smallmiro をスポンサーする",
+}
 LABELS = {
     "en": ("Home", "Projects", "Main navigation", "Choose a language", "Skip to content", "Project resources"),
     "ko": ("홈", "프로젝트", "주 메뉴", "언어 선택", "본문으로 건너뛰기", "프로젝트 자료"),
@@ -95,6 +100,7 @@ def navigation(section, lang, root, language_root):
         home=home, site_label=site_label, site_links=home_link,
         projects_label=projects_label, project_links=projects, resources_label=resources_label,
         sitemap=url("sitemap.xml"), sitemap_label=sitemap_label,
+        sponsor_title=escape(SPONSOR_TITLES[lang]),
         project_credits="<!-- mcctl-credits -->" if section == "mcctl/" else "",
     )
     return header, footer

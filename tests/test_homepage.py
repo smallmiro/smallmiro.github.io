@@ -203,6 +203,20 @@ class HomepageTests(unittest.TestCase):
                         self.assertIn("/blob/main/LICENSE", footer)
                         self.assertIn("github.com/itzg/mc-router", footer)
 
+    def test_shared_footer_embeds_the_sponsor_button_with_localized_titles(self):
+        languages = {"": "Sponsor smallmiro", "ko/": "smallmiro 후원하기",
+                     "ja/": "smallmiro をスポンサーする"}
+        for section in ("", "roadmo/", "roadmo/support/", "roadmo/privacy/", "mcctl/"):
+            for path, title in languages.items():
+                with self.subTest(page=section + path):
+                    contents = (self.site / section / path / "index.html").read_text(encoding="utf-8")
+                    footer = contents.split('<footer class="ml-footer">', 1)[1].split("</footer>", 1)[0]
+                    parser = HomepageParser()
+                    parser.feed(footer)
+                    sponsors = [attrs.get("title") for tag, attrs in parser.elements
+                                if tag == "iframe" and attrs.get("src") == "https://github.com/sponsors/smallmiro/button"]
+                    self.assertEqual(sponsors, [title])
+
     def test_exported_mcctl_layout_works_standalone(self):
         bundle = json.loads((self.site / "assets/mcctl-layout.json").read_text())
         self.assertEqual(bundle["version"], 1)
@@ -318,7 +332,9 @@ class HomepageTests(unittest.TestCase):
             elements = dict(parser.elements)
             self.assertEqual(elements["html"]["lang"], lang)
             self.assertIn("h1", elements)
-            self.assertNotIn("iframe", elements)
+            main = HomepageParser()
+            main.feed(page.split("<main ", 1)[1].split("</main>", 1)[0])
+            self.assertNotIn("iframe", dict(main.elements))
             for base in SITE_URLS:
                 location = urljoin(base, "mcctl/" + path)
                 switches = {a["data-set-lang"]: urljoin(location, a["href"])
