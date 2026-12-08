@@ -357,12 +357,16 @@ class HomepageTests(unittest.TestCase):
                                                "site_language": language.strip("/") or "en"})
                     self.assertLess(head.index("gtag('set', context)"), head.index("event: 'gtm.js'"))
                     self.assertLess(head.index("dataLayer.push(context)"), head.index("event: 'gtm.js'"))
+                    site_view = "window.gtag('event', 'view_site_content', {send_to: 'G-9045B2G62B', ...context})"
+                    self.assertEqual(head.count(site_view), 1)
+                    self.assertLess(head.index("event: 'gtm.js'"), head.index(site_view))
                     self.assertLess(head.index("event: 'gtm.js'"), head.index(container))
                     if prefix == "mcctl/":
                         for project_tag in project_tags:
                             self.assertLess(head.index(container), head.index(project_tag))
         redirect = (self.site / "en/index.html").read_text(encoding="utf-8")
         self.assertNotIn(container, redirect)
+        self.assertNotIn("view_site_content", redirect)
 
     def test_roadmo_entity_and_citation_links(self):
         base = "https://www.mirolab.dev/"

@@ -49,6 +49,7 @@ def add_tag_manager(page, section, lang):
     window.gtag('set', context);
     window.dataLayer.push(context);
     window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
+    window.gtag('event', 'view_site_content', {send_to: 'G-9045B2G62B', ...context});
   })(PAGE_CONTEXT);
 </script>
 """
