@@ -14,7 +14,9 @@ MiroLab은 GitHub Pages에서 운영하는 정적 홈페이지다. **기본 표�
 
 ## 디자인과 프로젝트 구조
 
-홈은 Minecraft Server Manager, Tesla BLE KMP, Codex Discussion MCP와 테슬라 앱 Roadmo를 소개한다. mcctl과 Roadmo는 같은 언어의 내부 상세 페이지로 연결하고 나머지 프로젝트는 GitHub 저장소로 연결한다. Roadmo 본문은 `roadmo/`, 이미지는 `assets/roadmo/`에 둔다.
+사이트 디자인은 [DESIGN.md](DESIGN.md)를 기준으로 한다. 세 언어 홈페이지의 홈 링크와 제품 사이트의 MiroLab 메뉴에는 투명한 다크용 Open Path 가로형 로고를 사용한다. 로고 높이는 해당 위치 글꼴의 `1em`으로 맞춘다.
+
+홈은 Minecraft Server Manager, Tesla BLE KMP, Codex Discussion MCP와 테슬라 앱 Roadmo를 소개한다. mcctl, Roadmo, Codex Discussion MCP는 같은 언어의 내부 상세 페이지로 연결하고 Tesla BLE KMP는 GitHub 저장소로 연결한다. Roadmo 본문은 `roadmo/`, 이미지는 `assets/roadmo/`에 둔다. Codex Discussion MCP 본문은 `codex-discussion-mcp/`에 두고 원본 저장소의 README와 `docs/skills.md`를 기준으로 설치 및 토론 예시를 갱신한다. 원격 Codex CLI 접속은 `docs/remote-app-server.md`를 기준으로 안내한다.
 
 Roadmo의 App Store 지원 주소는 `/roadmo/support/`, 개인정보처리방침은 `/roadmo/privacy/`이다. 각 주소 뒤에 `ko/`와 `ja/`를 붙여 번역본을 제공한다. 앱 저장소의 `docs/support.md`와 `docs/privacy-policy.md`를 참고해 세 언어를 함께 갱신한다. 공개 페이지의 운영자·지원 담당자·개인정보 보호책임자는 `Junhwan Oh`이며, 문의 주소는 `mirolab.dev@gmail.com`이다.
 
@@ -30,7 +32,7 @@ mcctl 콘텐츠는 원본 저장소의 `website/`에서 수정한다. `_sources/
 
 루트 `sitemap.xml`은 홈페이지의 `homepage-sitemap.xml`과 mcctl의 `mcctl/sitemap.xml`을 연결한다. 홈페이지 언어 경로를 바꾸면 빌더의 `HOME_PATHS`도 갱신한다. mcctl 페이지를 추가할 때는 원본 저장소의 `website/sitemap.xml`을 수정한다. 루트 `robots.txt`는 대표 도메인의 사이트맵을 안내한다.
 
-Search Console의 `mirolab.dev` 도메인 속성에는 `https://www.mirolab.dev/sitemap.xml`을 제출한다. 홈페이지 사이트맵의 `lastmod`는 해당 언어 본문 파일의 마지막 커밋 날짜를 사용한다. Roadmo의 `roadmo/llms.txt`는 빌드 시 실제 제목·설명·소제목에서 생성한다. 소제목을 바꿀 때 기존 링크의 `id`를 유지한다.
+Search Console의 `mirolab.dev` 도메인 속성에는 `https://www.mirolab.dev/sitemap.xml`을 제출한다. 홈페이지 사이트맵의 `lastmod`는 해당 언어 본문 파일의 마지막 커밋 날짜를 사용한다. Roadmo의 `roadmo/llms.txt`와 Codex Discussion MCP의 `codex-discussion-mcp/llms.txt`는 빌드 시 실제 제목·설명·소제목에서 생성한다. 소제목을 바꿀 때 기존 링크의 `id`를 유지한다.
 
 GTM 컨테이너 `GTM-WCM6VPFN`이 사이트 GA4의 페이지 조회를 전송한다. 프로젝트 카드 클릭은 `select_content` 이벤트에 `content_id`, `content_group`, `site_language`를 함께 보낸다. 전체 페이지 조회에도 콘텐츠 그룹과 번역 언어를 표시하려면 GTM에서 같은 이름의 데이터 영역 변수를 Google 태그에 연결하고 GA4에 `site_language`를 이벤트 범위 맞춤 측정기준으로 등록한다. mcctl은 원본의 별도 측정 스트림도 유지한다.
 

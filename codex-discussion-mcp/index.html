@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Consult Codex from Claude Code with a local MCP server and optional skill. Follow a two-turn review, or use the Codex CLI to connect to a remote app-server.">
+    <title>Codex Discussion MCP · Claude Code setup and examples | MiroLab</title>
+    <link rel="icon" sizes="16x16 32x32 48x48" href="../favicon.ico">
+    <link rel="stylesheet" href="../assets/site.css?v=open-path-3">
+    <link rel="stylesheet" href="../assets/codex-discussion-mcp/page.css?v=remote-cli">
+    <script defer src="../assets/codex-discussion-mcp/terminal.js"></script>
+  </head>
+  <body>
+    <main class="ml-content cd-page">
+      <div class="cd-hero">
+        <div class="cd-intro">
+          <div class="cd-agents">
+            <span><img src="../assets/codex-discussion-mcp/claudecode-color.svg" width="36" height="36" alt="">Claude Code</span>
+            <b aria-hidden="true">⇄</b>
+            <span><img src="../assets/codex-discussion-mcp/codex-color.svg" width="32" height="32" alt="">Codex</span>
+          </div>
+          <h1>Codex Discussion MCP</h1>
+          <p class="cd-lead">Ask Codex for a second opinion inside Claude Code.</p>
+          <p>A local MCP server lets your coding assistant bring a question to Codex. With the optional <code>/codex-discussion</code> skill, Claude Code shares the relevant code, tests counterexamples in the same thread and uses the evidence to decide what to build.</p>
+          <div class="ml-badges" role="group" aria-label="Project links">
+            <a href="https://www.npmjs.com/package/@mirolab/codex-discussion-mcp">
+              <img src="https://img.shields.io/npm/v/@mirolab/codex-discussion-mcp?logo=npm&amp;labelColor=2c353d&amp;color=27513c" height="20" alt="npm version">
+            </a>
+            <a href="https://www.npmjs.com/package/@mirolab/codex-discussion-mcp">
+              <img src="https://img.shields.io/npm/dm/@mirolab/codex-discussion-mcp?logo=npm&amp;labelColor=2c353d&amp;color=27513c" height="20" alt="Monthly npm downloads">
+            </a>
+            <a href="https://github.com/smallmiro/codex-discussion-mcp/issues">
+              <img src="https://img.shields.io/github/issues/smallmiro/codex-discussion-mcp?logo=github&amp;labelColor=2c353d&amp;color=3f4e58" height="20" alt="Open GitHub issues">
+            </a>
+            <a href="https://github.com/smallmiro/codex-discussion-mcp#readme">
+              <img src="https://img.shields.io/badge/docs-README-blue?logo=readthedocs&amp;logoColor=white&amp;labelColor=2c353d" height="20" alt="README documentation">
+            </a>
+            <a href="https://github.com/smallmiro/codex-discussion-mcp/blob/main/LICENSE">
+              <img src="https://img.shields.io/github/license/smallmiro/codex-discussion-mcp?labelColor=2c353d&amp;color=3f4e58" height="20" alt="View the MIT license">
+            </a>
+          </div>
+          <div class="cd-jumps"><a href="#setup">Installation <span aria-hidden="true">↓</span></a><a href="#usage">Usage example <span aria-hidden="true">↓</span></a><a href="#remote-app-server">Remote CLI <span aria-hidden="true">↓</span></a></div>
+        </div>
+        <figure class="cd-terminal">
+          <figcaption class="cd-session-header">
+            <img src="../assets/codex-discussion-mcp/claudecode-color.svg" width="64" height="64" alt="">
+            <span class="cd-session-info">
+              <span><strong>Claude Code</strong> v2.1.337</span>
+              <span>Opus 5.5 · xhigh</span>
+              <span>/work/shop</span>
+            </span>
+          </figcaption>
+          <div class="cd-screen">
+            <div class="cd-log">
+              <div class="cd-line cd-input"><span class="cd-mark" aria-hidden="true">❯</span><code>/codex-discussion Read src/catalog.ts. Can we cache the entire product catalog for five minutes?</code></div>
+              <div class="cd-line cd-tool"><span class="cd-mark" aria-hidden="true">●</span><code>codex-discussion · models_list</code></div>
+              <div class="cd-line cd-tool"><span class="cd-mark" aria-hidden="true">●</span><code>discussion_start  cwd=&quot;/work/shop&quot;</code></div>
+              <div class="cd-line cd-result"><span class="cd-mark" aria-hidden="true">⎿</span><code>discussionId: …b7e1   turnId: …a1</code></div>
+              <div class="cd-line cd-tool"><span class="cd-mark" aria-hidden="true">●</span><code>discussion_read  …a1</code></div>
+              <div class="cd-line cd-result"><span class="cd-mark" aria-hidden="true">⎿</span><code>inProgress → completed</code></div>
+              <div class="cd-line cd-codex"><span class="cd-mark">Codex</span><code>A price edit could leave the old price on screen for five minutes. How soon must a new price appear?</code></div>
+            </div>
+          </div>
+          <div class="cd-controls"><small>Illustrative session</small><button type="button" hidden data-pause="Pause" data-resume="Resume" data-replay="Replay">Replay</button></div>
+        </figure>
+      </div>
+      <dl class="cd-roles">
+        <div><dt>What the MCP server does</dt><dd>The local server connects an MCP host such as Claude Code, Kiro CLI or Antigravity CLI to your signed-in Codex CLI. Codex can inspect files in the project directory you share.</dd></div>
+        <div><dt>What the skill adds</dt><dd>The optional <code>codex-discussion</code> skill guides the host through choosing a model, sharing evidence and testing counterarguments. The host checks the answer against the code and makes the implementation decision.</dd></div>
+      </dl>
+      <section class="cd-chapter" id="setup">
+        <div>
+          <h2>Set up Claude Code</h2>
+          <p>Start with Claude Code, Node.js 22.14 or later, npm, and a signed-in Codex CLI. The MCP server uses your existing Codex login and provider settings.</p>
+          <ol class="cd-steps">
+            <li><strong>Register the server</strong><p>For a new user-wide setup, install the package and register its executable as a stdio server. Use <code>claude mcp get codex-discussion</code> to check an existing registration.</p></li>
+            <li>
+              <strong>Install the discussion skill (optional)</strong>
+              <p>With Node.js 22.20 or later, choose one of the commands below. Select Claude Code if the installer asks which agent to use.</p>
+              <dl class="cd-skill-scopes">
+                <dt>For this project</dt>
+                <dd>Run from the project root.<code>npx skills add smallmiro/codex-discussion-mcp --skill codex-discussion</code></dd>
+                <dt>For all your projects</dt>
+                <dd>The <code>-g</code> flag installs the skill for your user account.<code>npx skills add smallmiro/codex-discussion-mcp --skill codex-discussion -g</code></dd>
+              </dl>
+              <details class="cd-manual">
+                <summary>Install manually from the npm package</summary>
+                <p>Copy the whole skill directory, including <code>references/</code>, from the global npm package (0.1.2 or later). Check for an existing copy before replacing it.</p>
+                <pre><code>mkdir -p &quot;$HOME/.claude/skills&quot;
+cp -R &quot;$(npm root -g)/@mirolab/codex-discussion-mcp/skills/codex-discussion&quot; &quot;$HOME/.claude/skills/&quot;</code></pre>
+              </details>
+            </li>
+            <li><strong>Open Claude Code</strong><p>Run <code>claude</code> in the project you want to discuss. Check the connection with <code>/mcp</code>, then enter <code>/codex-discussion</code> followed by your question. Restart the session if the new skill is missing.</p></li>
+          </ol>
+        </div>
+        <figure class="cd-terminal">
+          <figcaption><span class="cd-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Shell · Project installation</span></figcaption>
+          <div class="cd-screen">
+            <div class="cd-log">
+              <div class="cd-line cd-cmd"><span class="cd-mark" aria-hidden="true">$</span><code>npm install -g @mirolab/codex-discussion-mcp</code></div>
+              <div class="cd-line cd-cmd"><span class="cd-mark" aria-hidden="true">$</span><code>claude mcp add --transport stdio --scope user codex-discussion -- codex-discussion-mcp</code></div>
+              <div class="cd-line cd-cmd"><span class="cd-mark" aria-hidden="true">$</span><code>claude mcp get codex-discussion</code></div>
+              <div class="cd-line cd-cmd"><span class="cd-mark" aria-hidden="true">$</span><code>npx skills add smallmiro/codex-discussion-mcp --skill codex-discussion</code></div>
+              <div class="cd-line cd-cmd"><span class="cd-mark" aria-hidden="true">$</span><code>claude</code></div>
+            </div>
+          </div>
+          <div class="cd-controls"><small>Illustrative session</small><button type="button" hidden data-pause="Pause" data-resume="Resume" data-replay="Replay">Replay</button></div>
+        </figure>
+      </section>
+      <section class="cd-chapter" id="usage">
+        <div>
+          <h2>Continue the discussion</h2>
+          <p>Give Claude Code a constraint that changes the answer. The skill sends it to Codex in the same thread, so the initial proposal stays in context.</p>
+          <p>Claude Code sends the evidence you specify and the absolute project path. It reads each turn to completion before replying. Real discussions use your Codex allowance. The examples here are local animations.</p>
+        </div>
+        <figure class="cd-terminal">
+          <figcaption class="cd-session-header">
+            <img src="../assets/codex-discussion-mcp/claudecode-color.svg" width="64" height="64" alt="">
+            <span class="cd-session-info">
+              <span><strong>Claude Code</strong> v2.1.337</span>
+              <span>Opus 5.5 · xhigh</span>
+              <span>/work/shop</span>
+            </span>
+          </figcaption>
+          <div class="cd-screen">
+            <div class="cd-log">
+              <div class="cd-line cd-input"><span class="cd-mark" aria-hidden="true">❯</span><code>Continue the same discussion. Prices must update immediately. Descriptions may lag by five minutes.</code></div>
+              <div class="cd-line cd-tool"><span class="cd-mark" aria-hidden="true">●</span><code>discussion_reply  discussionId: …b7e1</code></div>
+              <div class="cd-line cd-result"><span class="cd-mark" aria-hidden="true">⎿</span><code>turnId: …a2</code></div>
+              <div class="cd-line cd-tool"><span class="cd-mark" aria-hidden="true">●</span><code>discussion_read  …a2</code></div>
+              <div class="cd-line cd-result"><span class="cd-mark" aria-hidden="true">⎿</span><code>completed</code></div>
+              <div class="cd-line cd-codex"><span class="cd-mark">Codex</span><code>Cache descriptions separately. Read the current price when rendering the product.</code></div>
+              <div class="cd-line cd-claude"><span class="cd-mark">Claude</span><code>I’ll check the product loader and add a test that edits a price while its description is still cached.</code></div>
+            </div>
+          </div>
+          <div class="cd-controls"><small>Illustrative session</small><button type="button" hidden data-pause="Pause" data-resume="Resume" data-replay="Replay">Replay</button></div>
+        </figure>
+      </section>
+      <section class="cd-chapter" id="remote-app-server">
+        <div>
+          <h2>Connect to a remote Codex app-server</h2>
+          <p>Use the Codex CLI on your computer to work with Codex running on another machine. Claude Code discussions through this MCP package still use local stdio. Remote WebSocket support for the MCP package is planned.</p>
+          <ol class="cd-steps">
+            <li>
+              <strong>Copy the setup script to the remote host</strong>
+              <p>Start in a checkout of the project on your computer. Replace <code>user@remote-host</code> with your SSH destination. The remote Mac or Linux host needs Bash, OpenSSL and a signed-in Codex CLI.</p>
+              <pre><code>scp scripts/setup-remote-app-server.sh user@remote-host:~/setup-remote-app-server.sh</code></pre>
+            </li>
+            <li>
+              <strong>Start and check the server</strong>
+              <p>On the remote host, start the script and leave it running. It creates a transport token on the first run and reuses it on later runs.</p>
+              <pre><code>bash "$HOME/setup-remote-app-server.sh" --host 127.0.0.1 --port 4500</code></pre>
+              <p>In a second shell on the same host, check for HTTP 200. This confirms the listener is ready.</p>
+              <pre><code>curl --fail -i http://127.0.0.1:4500/readyz</code></pre>
+            </li>
+          </ol>
+        </div>
+        <div class="cd-client">
+          <h3>Connect from your computer</h3>
+          <p>Configure a TLS reverse proxy on the server to forward WebSocket connections to <code>127.0.0.1:4500</code>. In the client example, replace <code>codex.example.com</code> with the hostname on your TLS certificate. Load the transport token over SSH and pass its environment variable name to Codex.</p>
+          <figure class="cd-terminal">
+            <figcaption><span class="cd-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Client shell · Codex CLI</span></figcaption>
+            <div class="cd-screen">
+              <div class="cd-log">
+                <div class="cd-line cd-cmd"><span class="cd-mark" aria-hidden="true">$</span><code>export CODEX_REMOTE_TOKEN="$(ssh user@remote-host 'cat "$HOME/.codex/app-server-token"')"</code></div>
+                <div class="cd-line cd-cmd"><span class="cd-mark" aria-hidden="true">$</span><code>codex --remote wss://codex.example.com \
+  --remote-auth-token-env CODEX_REMOTE_TOKEN</code></div>
+              </div>
+            </div>
+            <div class="cd-controls"><small>Illustrative session</small><button type="button" hidden data-pause="Pause" data-resume="Resume" data-replay="Replay">Replay</button></div>
+          </figure>
+          <p><a href="https://github.com/smallmiro/codex-discussion-mcp/blob/main/docs/remote-app-server.md">Remote app-server setup guide ↗</a></p>
+        </div>
+      </section>
+      <section class="cd-resources">
+        <h2>Project resources</h2>
+        <div><a href="https://github.com/smallmiro/codex-discussion-mcp#readme">Project README ↗</a><a href="https://github.com/smallmiro/codex-discussion-mcp/blob/main/docs/skills.md">Skill manual ↗</a><a href="https://www.npmjs.com/package/@mirolab/codex-discussion-mcp">npm package ↗</a></div>
+      </section>
+      <a class="ml-return" href="../#projects">← All projects</a>
+    </main>
+  </body>
+</html>

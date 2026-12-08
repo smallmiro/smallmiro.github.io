@@ -33,7 +33,7 @@ class SitemapTests(unittest.TestCase):
                 self.assertIn("Sitemap: " + base + "sitemap.xml", robots.splitlines())
                 home = ET.parse(site / "homepage-sitemap.xml")
                 groups = {}
-                for section in ("", "roadmo/", "roadmo/support/", "roadmo/privacy/"):
+                for section in ("", "roadmo/", "roadmo/support/", "roadmo/privacy/", "codex-discussion-mcp/"):
                     group = {lang: base + section + path for lang, path in (("en", ""), ("ko", "ko/"), ("ja", "ja/"))}
                     groups.update((url, group) for url in group.values())
                 self.assertCountEqual([node.text for node in home.findall("s:url/s:loc", NS)], groups)

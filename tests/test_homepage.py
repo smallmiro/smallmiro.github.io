@@ -1,3 +1,4 @@
+import base64
 import json
 import re
 import tempfile
@@ -92,34 +93,79 @@ class HomepageTests(unittest.TestCase):
             if tag == "a" and href.startswith("#"):
                 self.assertIn(href[1:], ids)
 
+    def test_translated_homepages_link_to_published_favicons(self):
+        expected = {
+            ("icon", "16x16 32x32 48x48", "favicon.ico"),
+            ("icon", "32x32", "assets/favicon-32x32.png"),
+            ("icon", "48x48", "assets/favicon-48x48.png"),
+            ("apple-touch-icon", "180x180", "assets/apple-touch-icon.png"),
+        }
+        base = "https://smallmiro.github.io/www/"
+        for path in ("", "ko/", "ja/"):
+            with self.subTest(path=path):
+                parser = HomepageParser()
+                parser.feed((self.site / path / "index.html").read_text())
+                links = [(a["rel"], a.get("sizes"), urljoin(base + path, a["href"]))
+                         for t, a in parser.elements if t == "link" and a["rel"] in ("icon", "apple-touch-icon")]
+                self.assertCountEqual(links, [(rel, sizes, base + file) for rel, sizes, file in expected])
+        for _, _, file in expected:
+            self.assertTrue((self.site / file).is_file(), file)
+
     def test_homepage_languages_and_project_links(self):
         home = {"en": "", "ko": "ko/", "ja": "ja/"}
         project = {"ko": "mcctl/ko/", "en": "mcctl/", "ja": "mcctl/ja/"}
         for lang, path in home.items():
             with self.subTest(lang=lang):
+                html = (self.site / path / "index.html").read_text(encoding="utf-8")
                 parser = HomepageParser()
-                parser.feed((self.site / path / "index.html").read_text(encoding="utf-8"))
+                parser.feed(html)
                 parser.close()
                 self.assertEqual(dict(parser.elements)["html"]["lang"], lang)
                 anchors = [attrs for tag, attrs in parser.elements if tag == "a"]
                 current = [a["hreflang"] for a in anchors if "hreflang" in a and a.get("aria-current") == "page"]
                 self.assertEqual(current, [lang])
+                mcctl = HomepageParser()
+                mcctl.feed(re.search(r'<article\b[^>]*data-project="mcctl".*?</article>', html, re.S)[0])
+                badge_sources = [urlsplit(a["src"]) for t, a in mcctl.elements if t == "img" and a.get("alt")]
+                self.assertCountEqual([s.netloc + s.path for s in badge_sources], [
+                    "img.shields.io/npm/v/@minecraft-docker/mcctl",
+                    "img.shields.io/npm/dm/@minecraft-docker/mcctl",
+                    "readthedocs.org/projects/minecraft-server-manager/badge/",
+                    "img.shields.io/github/license/smallmiro/minecraft-server-manager",
+                ])
+                discussion = HomepageParser()
+                discussion.feed(re.search(r'<article\b[^>]*data-project="codex-discussion-mcp".*?</article>', html, re.S)[0])
+                self.assertCountEqual([a["href"] for t, a in discussion.elements if t == "a"], [
+                    ("../" if path else "./") + "codex-discussion-mcp/" + path,
+                    "https://www.npmjs.com/package/@mirolab/codex-discussion-mcp",
+                    "https://www.npmjs.com/package/@mirolab/codex-discussion-mcp",
+                    "https://github.com/smallmiro/codex-discussion-mcp#readme",
+                    "https://github.com/smallmiro/codex-discussion-mcp/blob/main/LICENSE",
+                ])
                 for base in SITE_URLS:
                     location = base + path
                     switches = {a["hreflang"]: urljoin(location, a["href"])
                                 for a in anchors if "hreflang" in a}
                     self.assertEqual(switches, {key: base + dest for key, dest in home.items()})
                     actions = [urljoin(location, a["href"]) for a in anchors if "hreflang" not in a]
-                    self.assertIn(base + project[lang], actions)
+                    ctas = [urljoin(location, a["href"]) for a in anchors if a.get("class") == "ml-primary"]
+                    self.assertCountEqual(ctas, [base + project[lang], base + "roadmo/" + path,
+                                                 base + "codex-discussion-mcp/" + path])
+                    self.assertCountEqual([urljoin(location, a["href"]) for t, a in mcctl.elements if t == "a"], [
+                        base + project[lang],
+                        "https://www.npmjs.com/package/@minecraft-docker/mcctl",
+                        "https://www.npmjs.com/package/@minecraft-docker/mcctl",
+                        "https://minecraft-server-manager.readthedocs.io/",
+                        "https://github.com/smallmiro/minecraft-server-manager/blob/main/LICENSE",
+                    ])
                     self.assertIn(base + "roadmo/" + path, actions)
-                    for slug in ("minecraft-server-manager", "tesla-ble-kmp", "codex-discussion-mcp"):
-                        self.assertIn("https://github.com/smallmiro/" + slug, actions)
+                    self.assertIn("https://github.com/smallmiro/tesla-ble-kmp", actions)
 
     def test_shared_layout_and_language_routes(self):
         languages = {"en": "", "ko": "ko/", "ja": "ja/"}
         labels = {"en": "Projects", "ko": "프로젝트", "ja": "プロジェクト"}
         base = "https://smallmiro.github.io/www/"
-        for section in ("", "roadmo/", "roadmo/support/", "roadmo/privacy/", "mcctl/"):
+        for section in ("", "roadmo/", "roadmo/support/", "roadmo/privacy/", "mcctl/", "codex-discussion-mcp/"):
             for lang, path in languages.items():
                 with self.subTest(section=section, lang=lang):
                     contents = (self.site / section / path / "index.html").read_text(encoding="utf-8")
@@ -132,7 +178,7 @@ class HomepageTests(unittest.TestCase):
                     url = base + section + path
                     project_urls = {base + "mcctl/" + path, base + "roadmo/" + path,
                                     "https://github.com/smallmiro/tesla-ble-kmp",
-                                    "https://github.com/smallmiro/codex-discussion-mcp"}
+                                    base + "codex-discussion-mcp/" + path}
                     main_nav = re.search(r'<nav class="ml-gnb".*?</nav>', header, re.S)[0]
                     menu = re.search(r'<details class="ml-project-menu">.*?</details>', main_nav, re.S)[0]
                     if not section:
@@ -152,7 +198,19 @@ class HomepageTests(unittest.TestCase):
                     self.assertCountEqual([urljoin(url, a["href"]) for t, a in project_group.elements if t == "a"],
                                           project_urls)
                     self.assertEqual(header.count('class="ml-flag"'), 3)
-                    self.assertNotRegex(header + footer, r'class="ml-brand"[^>]*>\s*<(?:img|svg)')
+                    if not section:
+                        home_label = {"en": "Home", "ko": "홈", "ja": "ホーム"}[lang]
+                        brand, = [a for t, a in outside_menu.elements if t == "a" and a.get("class") == "ml-brand"]
+                        self.assertEqual(urljoin(url, brand["href"]), base + path)
+                        image, = [a for t, a in outside_menu.elements if t == "img"]
+                        self.assertEqual(image["alt"], f"MiroLab {home_label}")
+                        self.assertRegex(header, r'class="ml-brand"[^>]*>\s*<img\b')
+                    else:
+                        image, = [a for t, a in menu_parser.elements if t == "img"]
+                        self.assertEqual(image["alt"], "MiroLab")
+                        self.assertRegex(menu, r'<summary>\s*<img\b[^>]*>\s*</summary>')
+                    self.assertEqual(urljoin(url, image["src"]), base + "assets/mirolab-logo-dark.webp")
+                    self.assertRegex(footer, r'class="ml-brand"[^>]*>MiroLab</a>')
                     self.assertIn("© 2026 MiroLab", footer)
                     self.assertIn('href="https://www.mirolab.dev/">mirolab.dev</a>', footer)
                     footer_parser = HomepageParser()
@@ -206,7 +264,7 @@ class HomepageTests(unittest.TestCase):
     def test_shared_footer_embeds_the_sponsor_button_with_localized_titles(self):
         languages = {"": "Sponsor smallmiro", "ko/": "smallmiro 후원하기",
                      "ja/": "smallmiro をスポンサーする"}
-        for section in ("", "roadmo/", "roadmo/support/", "roadmo/privacy/", "mcctl/"):
+        for section in ("", "roadmo/", "roadmo/support/", "roadmo/privacy/", "mcctl/", "codex-discussion-mcp/"):
             for path, title in languages.items():
                 with self.subTest(page=section + path):
                     contents = (self.site / section / path / "index.html").read_text(encoding="utf-8")
@@ -229,6 +287,10 @@ class HomepageTests(unittest.TestCase):
             self.assertIn('class="ml-footer"', bundle["pages"][lang]["footer"])
             parser = HomepageParser()
             parser.feed(header)
+            logo, = [a for t, a in parser.elements if t == "img" and a.get("class") == "ml-logo"]
+            mime, data = logo["src"].split(",", 1)
+            self.assertEqual(mime, "data:image/webp;base64")
+            self.assertEqual(base64.b64decode(data), (self.site / "assets/mirolab-logo-dark.webp").read_bytes())
             urls = {a["hreflang"]: urljoin("https://preview.example/" + path, a["href"])
                     for t, a in parser.elements if t == "a" and "hreflang" in a}
             self.assertEqual(urls, {"en": "https://preview.example/", "ko": "https://preview.example/ko/",
@@ -274,12 +336,13 @@ class HomepageTests(unittest.TestCase):
                 self.assertIn(base + "mcctl/#software", mentioned)
                 self.assertIn(base + "mcctl/#software", [n["@id"] for n in project_graph["@graph"]])
                 self.assertIn(base + "roadmo/" + path + "#webpage", mentioned)
+                self.assertIn(base + "codex-discussion-mcp/" + path + "#webpage", mentioned)
 
     def test_analytics_loads_once_per_content_page(self):
         container = "https://www.googletagmanager.com/gtm.js?id=GTM-WCM6VPFN"
         upstream = (SOURCE / "website/index.html").read_text(encoding="utf-8").split("</head>", 1)[0]
         project_tags = re.findall(r"gtag\('config', '[^']+'\)", upstream)
-        for prefix in ("", "mcctl/", "roadmo/", "roadmo/support/", "roadmo/privacy/"):
+        for prefix in ("", "mcctl/", "roadmo/", "roadmo/support/", "roadmo/privacy/", "codex-discussion-mcp/"):
             for language in ("", "ko/", "ja/"):
                 with self.subTest(prefix=prefix, language=language):
                     page = (self.site / prefix / language / "index.html").read_text(encoding="utf-8")
@@ -289,14 +352,15 @@ class HomepageTests(unittest.TestCase):
                     loaders = [a for tag, a in parser.elements if tag == "script" and a.get("src") == container]
                     self.assertEqual(len(loaders), 1)
                     self.assertIn("async", loaders[0])
-                    context = json.loads(re.search(r'window.dataLayer.push\((\{"content_group"[^\n]+\})\)', head)[1])
+                    context = json.loads(re.search(r'\}\)\((\{"content_group"[^\n]+\})\)', head)[1])
                     self.assertEqual(context, {"content_group": prefix.strip("/") or "home",
                                                "site_language": language.strip("/") or "en"})
-                    self.assertLess(head.index('"content_group"'), head.index("event: 'gtm.js'"))
+                    self.assertLess(head.index("gtag('set', context)"), head.index("event: 'gtm.js'"))
+                    self.assertLess(head.index("dataLayer.push(context)"), head.index("event: 'gtm.js'"))
                     self.assertLess(head.index("event: 'gtm.js'"), head.index(container))
                     if prefix == "mcctl/":
                         for project_tag in project_tags:
-                            self.assertIn(project_tag, head)
+                            self.assertLess(head.index(container), head.index(project_tag))
         redirect = (self.site / "en/index.html").read_text(encoding="utf-8")
         self.assertNotIn(container, redirect)
 
@@ -322,6 +386,25 @@ class HomepageTests(unittest.TestCase):
                     self.assertIn(f"({url}#contact)", guide)
                 for fragment in re.findall(re.escape(url) + r"#([\w-]+)\)", guide):
                     self.assertIn(f'id="{fragment}"', page)
+
+    def test_discussion_entity_and_localized_topic_index(self):
+        base = "https://www.mirolab.dev/codex-discussion-mcp/"
+        repo = "https://github.com/smallmiro/codex-discussion-mcp"
+        guide = (self.site / "codex-discussion-mcp/llms.txt").read_text()
+        self.assertIn(base + "llms.txt", (self.site / "llms.txt").read_text())
+        for lang, path in (("en", ""), ("ko", "ko/"), ("ja", "ja/")):
+            page = (self.site / "codex-discussion-mcp" / path / "index.html").read_text()
+            self.assertIn(f'rel="describedby" type="text/plain" href="{base}llms.txt"', page)
+            graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)[1])
+            nodes = {node["@type"]: node for node in graph["@graph"]}
+            webpage, software = nodes["WebPage"], nodes["SoftwareSourceCode"]
+            self.assertEqual(webpage["inLanguage"], lang)
+            self.assertEqual(webpage["mainEntity"]["@id"], software["@id"])
+            self.assertEqual(software["@id"], base + "#software")
+            self.assertEqual(software["codeRepository"], repo)
+            for fragment in ("setup", "usage", "remote-app-server"):
+                heading = re.search(f'<section [^>]*id="{fragment}"[^>]*>.*?<h2>(.*?)</h2>', page, re.S)[1]
+                self.assertIn(f"[{heading}]({base}{path}#{fragment})", guide)
 
     def test_mcctl_renders_native_language_pages(self):
         languages = {"en": "", "ko": "ko/", "ja": "ja/"}

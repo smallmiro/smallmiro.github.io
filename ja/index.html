@@ -1,12 +1,15 @@
 <!doctype html>
-<html lang="ja">
+<html class="ml-home" lang="ja">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="MiroLab の Minecraft Server Manager、Tesla BLE KMP、Codex Discussion MCP と、テスラの走行記録アプリ Roadmo を紹介します。">
     <title>MiroLab · プロジェクト</title>
-    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-    <link rel="stylesheet" href="../assets/site.css?v=projects-1">
+    <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48x48.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png">
+    <link rel="stylesheet" href="../assets/site.css?v=open-path-3">
   </head>
   <body>
     <main class="ml-content">
@@ -20,7 +23,21 @@
           <div class="ml-card-copy">
             <h2>Minecraft Server Manager</h2>
             <p>Docker 上の Minecraft Java 版サーバーを、コマンドラインや Web コンソールから管理できます。</p>
-            <div class="ml-actions"><a href="../mcctl/ja/">mcctl を見る <span aria-hidden="true">→</span></a> <a href="https://github.com/smallmiro/minecraft-server-manager">GitHub で見る <span aria-hidden="true">↗</span></a></div>
+            <div class="ml-badges">
+              <a href="https://www.npmjs.com/package/@minecraft-docker/mcctl">
+                <img src="https://img.shields.io/npm/v/@minecraft-docker/mcctl?labelColor=2c353d&amp;color=27513c" height="20" alt="npm パッケージのバージョン">
+              </a>
+              <a href="https://www.npmjs.com/package/@minecraft-docker/mcctl">
+                <img src="https://img.shields.io/npm/dm/@minecraft-docker/mcctl?labelColor=2c353d&amp;color=27513c" height="20" alt="npm の月間ダウンロード数">
+              </a>
+              <a href="https://minecraft-server-manager.readthedocs.io/">
+                <img src="https://readthedocs.org/projects/minecraft-server-manager/badge/?version=latest" height="20" alt="マニュアルのビルド状況">
+              </a>
+              <a href="https://github.com/smallmiro/minecraft-server-manager/blob/main/LICENSE">
+                <img src="https://img.shields.io/github/license/smallmiro/minecraft-server-manager?labelColor=2c353d&amp;color=3f4e58" height="20" alt="プロジェクトのライセンスを表示">
+              </a>
+            </div>
+            <div class="ml-actions"><a class="ml-primary" href="../mcctl/ja/">mcctl を見る <span aria-hidden="true">→</span></a></div>
           </div>
         </article>
         <article class="ml-card" data-project="roadmo">
@@ -28,21 +45,35 @@
           <div class="ml-card-copy">
             <h2>Roadmo</h2>
             <p>テスラ車の操作、Kakao Navi のルート案内、自動走行記録を備えた iPhone アプリです。現在は韓国限定で TestFlight テストを実施しています。</p>
-            <div class="ml-actions"><a href="../roadmo/ja/">Roadmo を見る <span aria-hidden="true">→</span></a></div>
+            <div class="ml-actions"><a class="ml-primary" href="../roadmo/ja/">Roadmo を見る <span aria-hidden="true">→</span></a></div>
           </div>
         </article>
-        <article class="ml-card ml-small" data-project="tesla-ble-kmp">
+        <article class="ml-card" data-project="tesla-ble-kmp">
           <div class="ml-card-copy">
             <h2>Tesla BLE KMP</h2>
             <p>Android や iOS のアプリから Bluetooth Low Energy でテスラ車と直接通信する Kotlin Multiplatform ライブラリです。</p>
             <div class="ml-actions"><a href="https://github.com/smallmiro/tesla-ble-kmp">GitHub で見る <span aria-hidden="true">↗</span></a></div>
           </div>
         </article>
-        <article class="ml-card ml-small" data-project="codex-discussion-mcp">
+        <article class="ml-card" data-project="codex-discussion-mcp">
           <div class="ml-card-copy">
             <h2>Codex Discussion MCP</h2>
-            <p>コーディングエージェントがローカルの MCP サーバーを通じて Codex に意見を求め、文脈を保ちながら議論を続けられます。</p>
-            <div class="ml-actions"><a href="https://github.com/smallmiro/codex-discussion-mcp">GitHub で見る <span aria-hidden="true">↗</span></a></div>
+            <p>Claude Code などのコーディングアシスタントからローカル MCP サーバー経由で Codex に相談し、任意のスキルで根拠や反例を検討できます。</p>
+            <div class="ml-badges">
+              <a href="https://www.npmjs.com/package/@mirolab/codex-discussion-mcp">
+                <img src="https://img.shields.io/npm/v/@mirolab/codex-discussion-mcp?logo=npm&amp;labelColor=2c353d&amp;color=27513c" height="20" alt="npm パッケージのバージョン">
+              </a>
+              <a href="https://www.npmjs.com/package/@mirolab/codex-discussion-mcp">
+                <img src="https://img.shields.io/npm/dm/@mirolab/codex-discussion-mcp?logo=npm&amp;labelColor=2c353d&amp;color=27513c" height="20" alt="npm の月間ダウンロード数">
+              </a>
+              <a href="https://github.com/smallmiro/codex-discussion-mcp#readme">
+                <img src="https://img.shields.io/badge/docs-README-blue?logo=readthedocs&amp;logoColor=white&amp;labelColor=2c353d" height="20" alt="README ドキュメント">
+              </a>
+              <a href="https://github.com/smallmiro/codex-discussion-mcp/blob/main/LICENSE">
+                <img src="https://img.shields.io/github/license/smallmiro/codex-discussion-mcp?labelColor=2c353d&amp;color=3f4e58" height="20" alt="MIT ライセンスを表示">
+              </a>
+            </div>
+            <div class="ml-actions"><a class="ml-primary" href="../codex-discussion-mcp/ja/">Codex Discussion MCP の詳細 <span aria-hidden="true">→</span></a></div>
           </div>
         </article>
       </div>

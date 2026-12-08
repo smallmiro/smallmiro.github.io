@@ -1,4 +1,5 @@
 """Render MiroLab's shared HTML navigation for every page at build time."""
+import base64
 import json
 import posixpath
 import re
@@ -11,10 +12,13 @@ TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
 HEADER = Template((TEMPLATES / "site-header.html").read_text(encoding="utf-8"))
 FOOTER = Template((TEMPLATES / "site-footer.html").read_text(encoding="utf-8"))
 ASSETS = TEMPLATES.parent / "assets"
+HEADER_LOGO = "mirolab-logo-dark.webp"
 LAYOUT_CSS = "layout.css?v=" + sha256((ASSETS / "layout.css").read_bytes()).hexdigest()[:12]
 LAYOUT_JS = "layout.js?v=" + sha256((ASSETS / "layout.js").read_bytes()).hexdigest()[:12]
 HOME_PATHS = {"en": "", "ko": "ko/", "ja": "ja/"}
 ROADMO_SECTIONS = ("roadmo/", "roadmo/support/", "roadmo/privacy/")
+DISCUSSION_SECTION = "codex-discussion-mcp/"
+DISCUSSION_MENU = {"en": ("Setup", "Usage"), "ko": ("설치", "사용법"), "ja": ("セットアップ", "使い方")}
 ROADMO_MENU = {
     "en": ("Overview", "Support", "Privacy Policy"),
     "ko": ("설명", "지원", "개인정보처리방침"),
@@ -38,14 +42,14 @@ LABELS = {
     "ja": ("ホーム", "プロジェクト", "メインナビゲーション", "言語を選択", "本文へ移動", "プロジェクト資料"),
 }
 GITHUB = "https://github.com/smallmiro/"
-PROJECTS = {
-    "minecraft-server-manager": "Minecraft Server Manager",
-    "tesla-ble-kmp": "Tesla BLE KMP",
-    "codex-discussion-mcp": "Codex Discussion MCP",
-}
+PROJECTS = (
+    ("Minecraft Server Manager", "mcctl/"),
+    ("Tesla BLE KMP", GITHUB + "tesla-ble-kmp"),
+    ("Codex Discussion MCP", DISCUSSION_SECTION),
+)
 
 
-def navigation(section, lang, root, language_root):
+def navigation(section, lang, root, language_root, logo_src):
     def url(directory):
         return root + "/" + directory
 
@@ -59,13 +63,13 @@ def navigation(section, lang, root, language_root):
             f' aria-label="{label}"{current if code == lang else ""}>{FLAGS[code]}<span>{label}</span></a>'
         )
     project_links = []
-    for slug, name in PROJECTS.items():
-        local = slug == "minecraft-server-manager"
-        dest = url("mcctl/" + HOME_PATHS[lang]) if local else GITHUB + slug
-        if local and section == "mcctl/":
+    for name, directory in PROJECTS:
+        external = directory.startswith("https://")
+        dest = directory if external else url(directory + HOME_PATHS[lang])
+        if directory == section == "mcctl/":
             dest = language_root + "/" + HOME_PATHS[lang]
-        mark = current if local and section == "mcctl/" else ""
-        arrow = "" if local else ' <span aria-hidden="true">↗</span>'
+        mark = current if directory == section else ""
+        arrow = ' <span aria-hidden="true">↗</span>' if external else ""
         project_links.append(f'<a href="{dest}"{mark}>{escape(name)}{arrow}</a>')
     home = url(HOME_PATHS[lang])
     home_current = current if not section else ""
@@ -74,12 +78,19 @@ def navigation(section, lang, root, language_root):
     roadmo_name = "로드모" if lang == "ko" else "Roadmo"
     roadmo = url("roadmo/" + HOME_PATHS[lang])
     roadmo_link = f'<a href="{roadmo}"{roadmo_current}>{roadmo_name}</a>'
-    brand = f'<a class="ml-brand" href="{home}">MiroLab</a>'
     projects = "".join(project_links) + roadmo_link
-    is_project = section == "mcctl/" or section in ROADMO_SECTIONS
+    is_project = bool(section)
+    logo_alt = "MiroLab" if is_project else f"MiroLab {home_label}"
+    logo = f'<img class="ml-logo" src="{logo_src}" width="112" height="21" alt="{logo_alt}">'
     project_nav = ""
     if section == "mcctl/":
         project_nav = "<!-- mcctl-nav -->"
+    elif section == DISCUSSION_SECTION:
+        setup, usage = DISCUSSION_MENU[lang]
+        project_nav = (f'<div class="ml-project-nav cd-nav"><div class="wrap">'
+                       f'<a class="brand" href="{url(section + HOME_PATHS[lang])}">Codex Discussion MCP</a>'
+                       f'<nav class="nav" aria-label="Codex Discussion MCP">'
+                       f'<a href="#setup">{setup}</a><a href="#usage">{usage}</a></nav></div></div>')
     elif section in ROADMO_SECTIONS:
         links = []
         for dest, label in zip(ROADMO_SECTIONS, ROADMO_MENU[lang]):
@@ -90,8 +101,8 @@ def navigation(section, lang, root, language_root):
                        f'<nav class="nav" aria-label="{roadmo_name}">{"".join(links)}</nav></div></div>')
     header = HEADER.substitute(
         nav_label=nav_label, skip=skip, language_label=lang_label, languages="".join(language_links),
-        leading_links="" if is_project else brand + home_link,
-        menu_label="MiroLab" if is_project else projects_label,
+        leading_links="" if is_project else f'<a class="ml-brand" href="{home}">{logo}</a>' + home_link,
+        menu_trigger=logo if is_project else projects_label,
         menu_links=home_link + projects if is_project else projects,
         project_nav=project_nav,
     )
@@ -109,9 +120,10 @@ def navigation(section, lang, root, language_root):
 def export_mcctl_layout(destination, site_url):
     """Export static fragments and their assets for the independent mcctl builder."""
     pages = {}
+    logo_src = "data:image/webp;base64," + base64.b64encode((ASSETS / HEADER_LOGO).read_bytes()).decode("ascii")
     for lang, path in HOME_PATHS.items():
         project_root = posixpath.relpath(".", path or ".")
-        header, footer = navigation("mcctl/", lang, site_url.rstrip("/"), project_root)
+        header, footer = navigation("mcctl/", lang, site_url.rstrip("/"), project_root, logo_src)
         pages[lang] = {"header": header, "footer": footer}
     package = {"version": 1, "pages": pages,
                "css": (ASSETS / "layout.css").read_text(encoding="utf-8"),
@@ -123,7 +135,7 @@ def render_layout(page, section, lang):
     """Section is a site-relative directory, e.g. '' for home or 'roadmo/'."""
     root = posixpath.relpath(".", section + HOME_PATHS[lang] or ".")
     language_root = (root + "/" + section).rstrip("/")
-    header, footer = navigation(section, lang, root, language_root)
+    header, footer = navigation(section, lang, root, language_root, f"{root}/assets/{HEADER_LOGO}")
     assets = (f'<link rel="stylesheet" href="{root}/assets/{LAYOUT_CSS}">\n'
               f'<script defer src="{root}/assets/{LAYOUT_JS}"></script>\n')
     return (page.replace("</head>", assets + "</head>", 1)
