@@ -16,10 +16,19 @@
 - [mcctl project guide](https://www.mirolab.dev/mcctl/llms.txt): Installation, supported platforms and project documentation, maintained in the upstream repository.
 - [Source and releases](https://github.com/smallmiro/minecraft-server-manager): Source code, release notes and issue tracker.
 
+## Codex Discussion MCP
+
+- [Discussion topic index](https://www.mirolab.dev/codex-discussion-mcp/llms.txt): Installation, discussion examples and remote Codex CLI setup in English, Korean and Japanese.
+- [English guide](https://www.mirolab.dev/codex-discussion-mcp/): Set up Claude Code to consult Codex through the local MCP server and use the optional discussion skill.
+- [한국어 안내](https://www.mirolab.dev/codex-discussion-mcp/ko/): 로컬 MCP 서버와 선택형 스킬을 설치하고 Claude Code에서 Codex와 설계를 토의하는 예시입니다.
+- [日本語ガイド](https://www.mirolab.dev/codex-discussion-mcp/ja/): MCP サーバーと任意のスキルを導入し、Claude Code から Codex に相談する手順です。
+- [Source and README](https://github.com/smallmiro/codex-discussion-mcp): Requirements, installation, host registration and the discussion tool protocol.
+- [Skill manual](https://github.com/smallmiro/codex-discussion-mcp/blob/main/docs/skills.md): Install, invoke and update the skill in a coding assistant.
+- [Remote app-server guide](https://github.com/smallmiro/codex-discussion-mcp/blob/main/docs/remote-app-server.md): Connect the Codex CLI to a separate host over authenticated WebSocket and TLS. Codex Discussion MCP currently uses local stdio.
+
 ## Other open-source projects
 
 - [Tesla BLE KMP](https://github.com/smallmiro/tesla-ble-kmp): Kotlin Multiplatform library for communicating with Tesla vehicles over Bluetooth Low Energy on Android and iOS.
-- [Codex Discussion MCP](https://github.com/smallmiro/codex-discussion-mcp): Local MCP server that lets coding agents consult Codex and continue a discussion.
 
 ## Roadmo
 

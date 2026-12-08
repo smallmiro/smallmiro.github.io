@@ -17,6 +17,7 @@
 .ml-gnb a, .ml-gnb summary, .ml-languages a { display: inline-flex; align-items: center; min-height: 40px; }
 .ml-gnb a, .ml-gnb summary { color: #bac4cb; white-space: nowrap; }
 .ml-brand, .ml-gnb .ml-brand { font-size: 21px; font-weight: 750; letter-spacing: -.05em; color: #f2f5f5; }
+.ml-header .ml-logo { display: block; width: auto; height: 1em; }
 .ml-header a:hover, .ml-gnb summary:hover, .ml-footer a:hover { color: var(--ml-green); }
 .ml-gnb a[aria-current], .ml-project-menu:has(a[aria-current]) summary { color: var(--ml-green); }
 .ml-project-menu { position: relative; }
@@ -34,6 +35,12 @@
 .ml-languages a { justify-content: center; gap: 6px; padding: 0 7px; min-height: 30px; border-radius: 3px; font-size: 12px; color: #c2cbd2; white-space: nowrap; }
 .ml-languages a[aria-current] { background: #20362b; color: #a5f4c3; box-shadow: inset 0 0 0 1px #45644f; }
 .ml-flag { display: block; width: 18px; height: 12px; border-radius: 2px; flex: none; }
+.ml-home .ml-header, .ml-home .ml-footer, .ml-home .ml-skip {
+  --ml-green: var(--ml-mint); --ml-line: var(--line);
+  background: var(--ml-ink); color: var(--ml-cloud);
+}
+.ml-home .ml-gnb a[aria-current] { text-decoration: underline; text-underline-offset: .3em; }
+.ml-home .ml-languages a[aria-current] { box-shadow: inset 0 0 0 1px var(--ml-mint); }
 .ml-header :focus-visible, .ml-footer :focus-visible, .ml-skip:focus-visible { outline: 2px solid var(--ml-green); outline-offset: 2px; }
 .ml-skip { position: absolute; z-index: 60; top: 4px; left: 6px; transform: translateY(-155%); padding: 10px 14px; }
 .ml-skip:focus { transform: none; }

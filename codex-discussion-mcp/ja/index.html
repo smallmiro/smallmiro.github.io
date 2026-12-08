@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="ローカル MCP サーバーと任意のスキルを使い、Claude Code から Codex に設計を相談できます。導入手順、議論を続ける例、Codex CLI からリモートのアプリサーバーに接続する手順を紹介します。">
+    <title>Codex Discussion MCP · Claude Code での導入と使い方 | MiroLab</title>
+    <link rel="icon" sizes="16x16 32x32 48x48" href="../../favicon.ico">
+    <link rel="stylesheet" href="../../assets/site.css?v=open-path-3">
+    <link rel="stylesheet" href="../../assets/codex-discussion-mcp/page.css?v=remote-cli">
+    <script defer src="../../assets/codex-discussion-mcp/terminal.js"></script>
+  </head>
+  <body>
+    <main class="ml-content cd-page">
+      <div class="cd-hero">
+        <div class="cd-intro">
+          <div class="cd-agents">
+            <span><img src="../../assets/codex-discussion-mcp/claudecode-color.svg" width="36" height="36" alt="">Claude Code</span>
+            <b aria-hidden="true">⇄</b>
+            <span><img src="../../assets/codex-discussion-mcp/codex-color.svg" width="32" height="32" alt="">Codex</span>
+          </div>
+          <h1>Codex Discussion MCP</h1>
+          <p class="cd-lead">Claude Code で設計を検討するとき、Codex にも意見を聞けます。</p>
+          <p>ローカル MCP サーバーを通じて、作業中のアシスタントが Codex に質問します。任意の <code>/codex-discussion</code> スキルを使うと、関連コードを示し、同じスレッドで反例を検討して実装方針を決められます。</p>
+          <div class="ml-badges" role="group" aria-label="プロジェクトのリンク">
+            <a href="https://www.npmjs.com/package/@mirolab/codex-discussion-mcp">
+              <img src="https://img.shields.io/npm/v/@mirolab/codex-discussion-mcp?logo=npm&amp;labelColor=2c353d&amp;color=27513c" height="20" alt="npm パッケージのバージョン">
+            </a>
+            <a href="https://www.npmjs.com/package/@mirolab/codex-discussion-mcp">
+              <img src="https://img.shields.io/npm/dm/@mirolab/codex-discussion-mcp?logo=npm&amp;labelColor=2c353d&amp;color=27513c" height="20" alt="npm の月間ダウンロード数">
+            </a>
+            <a href="https://github.com/smallmiro/codex-discussion-mcp/issues">
+              <img src="https://img.shields.io/github/issues/smallmiro/codex-discussion-mcp?logo=github&amp;labelColor=2c353d&amp;color=3f4e58" height="20" alt="未解決の GitHub Issue">
+            </a>
+            <a href="https://github.com/smallmiro/codex-discussion-mcp#readme">
+              <img src="https://img.shields.io/badge/docs-README-blue?logo=readthedocs&amp;logoColor=white&amp;labelColor=2c353d" height="20" alt="README ドキュメント">
+            </a>
+            <a href="https://github.com/smallmiro/codex-discussion-mcp/blob/main/LICENSE">
+              <img src="https://img.shields.io/github/license/smallmiro/codex-discussion-mcp?labelColor=2c353d&amp;color=3f4e58" height="20" alt="MIT ライセンスを表示">
+            </a>
+          </div>
+          <div class="cd-jumps"><a href="#setup">導入方法 <span aria-hidden="true">↓</span></a><a href="#usage">使用例 <span aria-hidden="true">↓</span></a><a href="#remote-app-server">CLI でリモート接続 <span aria-hidden="true">↓</span></a></div>
+        </div>
+        <figure class="cd-terminal">
+          <figcaption class="cd-session-header">
+            <img src="../../assets/codex-discussion-mcp/claudecode-color.svg" width="64" height="64" alt="">
+            <span class="cd-session-info">
+              <span><strong>Claude Code</strong> v2.1.337</span>
+              <span>Opus 5.5 · xhigh</span>
+              <span>/work/shop</span>
+            </span>
+          </figcaption>
+          <div class="cd-screen">
+            <div class="cd-log">
+              <div class="cd-line cd-input"><span class="cd-mark" aria-hidden="true">❯</span><code>/codex-discussion src/catalog.ts を調べて。 商品一覧全体を5分間キャッシュしてよい？</code></div>
+              <div class="cd-line cd-tool"><span class="cd-mark" aria-hidden="true">●</span><code>codex-discussion · models_list</code></div>
+              <div class="cd-line cd-tool"><span class="cd-mark" aria-hidden="true">●</span><code>discussion_start  cwd=&quot;/work/shop&quot;</code></div>
+              <div class="cd-line cd-result"><span class="cd-mark" aria-hidden="true">⎿</span><code>discussionId: …b7e1   turnId: …a1</code></div>
+              <div class="cd-line cd-tool"><span class="cd-mark" aria-hidden="true">●</span><code>discussion_read  …a1</code></div>
+              <div class="cd-line cd-result"><span class="cd-mark" aria-hidden="true">⎿</span><code>inProgress → completed</code></div>
+              <div class="cd-line cd-codex"><span class="cd-mark">Codex</span><code>価格を変更しても、最大5分間は古い価格が表示されます。新しい価格はいつ反映する必要がありますか？</code></div>
+            </div>
+          </div>
+          <div class="cd-controls"><small>セッション例</small><button type="button" hidden data-pause="一時停止" data-resume="再開" data-replay="もう一度再生">もう一度再生</button></div>
+        </figure>
+      </div>
+      <dl class="cd-roles">
+        <div><dt>MCP サーバーの役割</dt><dd>ローカルサーバーが Claude Code、Kiro CLI、Antigravity CLI などの MCP ホストと、ログイン済みの Codex CLI をつなぎます。Codex は指定されたプロジェクト内のファイルを読み取り専用で調べます。</dd></div>
+        <div><dt>スキルの役割</dt><dd>任意の <code>codex-discussion</code> スキルは、モデル選択、根拠の共有、反例の検討をホストに案内します。回答を実際のコードと照合し、実装方針を決めるのは作業中のアシスタントです。</dd></div>
+      </dl>
+      <section class="cd-chapter" id="setup">
+        <div>
+          <h2>Claude Code に導入する</h2>
+          <p>Claude Code、Node.js 22.14 以降、npm、ログイン済みの Codex CLI を用意します。MCP サーバーは既存の Codex の認証とプロバイダー設定を利用します。</p>
+          <ol class="cd-steps">
+            <li><strong>サーバーを登録</strong><p>初回はパッケージをグローバルにインストールし、実行ファイルをユーザー単位の stdio サーバーとして登録します。登録済みの場合は <code>claude mcp get codex-discussion</code> で設定を確認できます。</p></li>
+            <li>
+              <strong>ディスカッションスキルを導入（任意）</strong>
+              <p>Node.js 22.20 以降で、以下のコマンドのどちらかを実行します。インストール先のエージェントを聞かれたら Claude Code を選んでください。</p>
+              <dl class="cd-skill-scopes">
+                <dt>このプロジェクトに導入</dt>
+                <dd>プロジェクトのルートで実行します。<code>npx skills add smallmiro/codex-discussion-mcp --skill codex-discussion</code></dd>
+                <dt>すべてのプロジェクトで使用</dt>
+                <dd><code>-g</code> を付けると、自分のアカウントの全プロジェクトで使えます。<code>npx skills add smallmiro/codex-discussion-mcp --skill codex-discussion -g</code></dd>
+              </dl>
+              <details class="cd-manual">
+                <summary>npm パッケージから手動でコピーする</summary>
+                <p>グローバル npm パッケージ（0.1.2 以降）から <code>references/</code> を含むスキルディレクトリ全体をコピーします。同名のスキルがある場合は既存の内容を先に確認してください。</p>
+                <pre><code>mkdir -p &quot;$HOME/.claude/skills&quot;
+cp -R &quot;$(npm root -g)/@mirolab/codex-discussion-mcp/skills/codex-discussion&quot; &quot;$HOME/.claude/skills/&quot;</code></pre>
+              </details>
+            </li>
+            <li><strong>Claude Code を起動</strong><p>相談したいプロジェクトで <code>claude</code> を起動します。<code>/mcp</code> で接続を確認し、<code>/codex-discussion</code> に続けて質問を入力します。新しいスキルが見つからない場合はセッションを再起動してください。</p></li>
+          </ol>
+        </div>
+        <figure class="cd-terminal">
+          <figcaption><span class="cd-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>シェル · プロジェクトへの導入</span></figcaption>
+          <div class="cd-screen">
+            <div class="cd-log">
+              <div class="cd-line cd-cmd"><span class="cd-mark" aria-hidden="true">$</span><code>npm install -g @mirolab/codex-discussion-mcp</code></div>
+              <div class="cd-line cd-cmd"><span class="cd-mark" aria-hidden="true">$</span><code>claude mcp add --transport stdio --scope user codex-discussion -- codex-discussion-mcp</code></div>
+              <div class="cd-line cd-cmd"><span class="cd-mark" aria-hidden="true">$</span><code>claude mcp get codex-discussion</code></div>
+              <div class="cd-line cd-cmd"><span class="cd-mark" aria-hidden="true">$</span><code>npx skills add smallmiro/codex-discussion-mcp --skill codex-discussion</code></div>
+              <div class="cd-line cd-cmd"><span class="cd-mark" aria-hidden="true">$</span><code>claude</code></div>
+            </div>
+          </div>
+          <div class="cd-controls"><small>セッション例</small><button type="button" hidden data-pause="一時停止" data-resume="再開" data-replay="もう一度再生">もう一度再生</button></div>
+        </figure>
+      </section>
+      <section class="cd-chapter" id="usage">
+        <div>
+          <h2>同じ議論に条件を加える</h2>
+          <p>最初の回答を左右する条件を Claude Code に伝えます。スキルが同じスレッドに質問を返すので、当初の提案と Codex の回答を踏まえて検討できます。</p>
+          <p>Claude Code が必要な根拠とプロジェクトの絶対パスを渡し、各ターンの回答を最後まで読んでから次の質問を送ります。実際の議論には Codex の利用枠が適用されます。このページではブラウザー内で例を再生します。</p>
+        </div>
+        <figure class="cd-terminal">
+          <figcaption class="cd-session-header">
+            <img src="../../assets/codex-discussion-mcp/claudecode-color.svg" width="64" height="64" alt="">
+            <span class="cd-session-info">
+              <span><strong>Claude Code</strong> v2.1.337</span>
+              <span>Opus 5.5 · xhigh</span>
+              <span>/work/shop</span>
+            </span>
+          </figcaption>
+          <div class="cd-screen">
+            <div class="cd-log">
+              <div class="cd-line cd-input"><span class="cd-mark" aria-hidden="true">❯</span><code>同じ議論を続けよう。価格はすぐに反映したい。商品説明は5分遅れてもよい。</code></div>
+              <div class="cd-line cd-tool"><span class="cd-mark" aria-hidden="true">●</span><code>discussion_reply  discussionId: …b7e1</code></div>
+              <div class="cd-line cd-result"><span class="cd-mark" aria-hidden="true">⎿</span><code>turnId: …a2</code></div>
+              <div class="cd-line cd-tool"><span class="cd-mark" aria-hidden="true">●</span><code>discussion_read  …a2</code></div>
+              <div class="cd-line cd-result"><span class="cd-mark" aria-hidden="true">⎿</span><code>completed</code></div>
+              <div class="cd-line cd-codex"><span class="cd-mark">Codex</span><code>説明だけをキャッシュし、商品を表示するときに現在の価格を読み取れば両方の条件を満たせます。</code></div>
+              <div class="cd-line cd-claude"><span class="cd-mark">Claude</span><code>商品を読み込むコードを確認し、説明がキャッシュされた状態で価格を変更するテストを追加します。</code></div>
+            </div>
+          </div>
+          <div class="cd-controls"><small>セッション例</small><button type="button" hidden data-pause="一時停止" data-resume="再開" data-replay="もう一度再生">もう一度再生</button></div>
+        </figure>
+      </section>
+      <section class="cd-chapter" id="remote-app-server">
+        <div>
+          <h2>リモートの Codex アプリサーバーに接続する</h2>
+          <p>手元の Codex CLI から、別のマシンで動く Codex に接続できます。Claude Code から Discussion MCP で相談するときはローカルの stdio を使います。MCP パッケージのリモート WebSocket 対応は今後の予定です。</p>
+          <ol class="cd-steps">
+            <li>
+              <strong>リモートホストに起動スクリプトをコピーする</strong>
+              <p>手元にクローンしたリポジトリのルートで、<code>user@remote-host</code> を実際の SSH 接続先に置き換えて実行します。リモートの Mac または Linux マシンには Bash、OpenSSL、ログイン済みの Codex CLI が必要です。</p>
+              <pre><code>scp scripts/setup-remote-app-server.sh user@remote-host:~/setup-remote-app-server.sh</code></pre>
+            </li>
+            <li>
+              <strong>サーバーを起動し、待ち受け状態を確認する</strong>
+              <p>リモートホストでスクリプトを起動したままにします。接続用トークンは初回に作成され、次回から再利用されます。</p>
+              <pre><code>bash "$HOME/setup-remote-app-server.sh" --host 127.0.0.1 --port 4500</code></pre>
+              <p>同じホストの別の端末で状態を確認します。HTTP 200 が返れば、接続を受け付ける準備ができています。</p>
+              <pre><code>curl --fail -i http://127.0.0.1:4500/readyz</code></pre>
+            </li>
+          </ol>
+        </div>
+        <div class="cd-client">
+          <h3>手元の Codex CLI から接続する</h3>
+          <p>サーバーの TLS リバースプロキシで WebSocket 接続を <code>127.0.0.1:4500</code> に転送します。クライアントの例の <code>codex.example.com</code> を TLS 証明書のホスト名に置き換えてください。SSH 経由で接続用トークンを読み込み、環境変数名を Codex に渡します。</p>
+          <figure class="cd-terminal">
+            <figcaption><span class="cd-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>クライアント端末 · Codex CLI</span></figcaption>
+            <div class="cd-screen">
+              <div class="cd-log">
+                <div class="cd-line cd-cmd"><span class="cd-mark" aria-hidden="true">$</span><code>export CODEX_REMOTE_TOKEN="$(ssh user@remote-host 'cat "$HOME/.codex/app-server-token"')"</code></div>
+                <div class="cd-line cd-cmd"><span class="cd-mark" aria-hidden="true">$</span><code>codex --remote wss://codex.example.com \
+  --remote-auth-token-env CODEX_REMOTE_TOKEN</code></div>
+              </div>
+            </div>
+            <div class="cd-controls"><small>セッション例</small><button type="button" hidden data-pause="一時停止" data-resume="再開" data-replay="もう一度再生">もう一度再生</button></div>
+          </figure>
+          <p><a href="https://github.com/smallmiro/codex-discussion-mcp/blob/main/docs/remote-app-server.md">リモートアプリサーバーの設定ガイド ↗</a></p>
+        </div>
+      </section>
+      <section class="cd-resources">
+        <h2>プロジェクト資料</h2>
+        <div><a href="https://github.com/smallmiro/codex-discussion-mcp#readme">プロジェクト README ↗</a><a href="https://github.com/smallmiro/codex-discussion-mcp/blob/main/docs/skills.md">スキルの利用ガイド ↗</a><a href="https://www.npmjs.com/package/@mirolab/codex-discussion-mcp">npm パッケージ ↗</a></div>
+      </section>
+      <a class="ml-return" href="../../ja/#projects">← すべてのプロジェクト</a>
+    </main>
+  </body>
+</html>

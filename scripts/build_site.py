@@ -23,7 +23,8 @@ SOURCE = ROOT / "_sources" / "minecraft-server-manager"
 PUBLIC_URL = "https://www.mirolab.dev/"
 MCCTL_URL = "https://mcctl.mirolab.dev/"
 HOME_PATHS = site_layout.HOME_PATHS
-LOCAL_SECTIONS = ("", *site_layout.ROADMO_SECTIONS)
+LOCAL_SECTIONS = ("", *site_layout.ROADMO_SECTIONS, site_layout.DISCUSSION_SECTION)
+DISCUSSION_REPO = site_layout.GITHUB + "codex-discussion-mcp"
 LOCALES = {"en": "en_US", "ko": "ko_KR", "ja": "ja_JP"}
 GTM_URL = "https://www.googletagmanager.com/gtm.js?id=GTM-WCM6VPFN"
 # Upstream assumes it owns /. Use relative paths so the same artifact works
@@ -40,20 +41,21 @@ def add_tag_manager(page, section, lang):
     head, end_head, body = page.partition("</head>")
     if GTM_URL in head or not end_head:
         return page
-    # mcctl already defines gtag and initializes this queue for its own GA4 stream.
+    # Queue the page context before either the site container or mcctl's own tag.
     snippet = """<script>
-  window.dataLayer = window.dataLayer || [];
-  if (typeof window.gtag !== 'function') {
-    window.gtag = function () { window.dataLayer.push(arguments); };
-    window.gtag('js', new Date());
-  }
-  window.dataLayer.push(PAGE_CONTEXT);
-  window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
+  (function (context) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag('set', context);
+    window.dataLayer.push(context);
+    window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
+  })(PAGE_CONTEXT);
 </script>
 """
     context = {"content_group": section.strip("/") or "home", "site_language": lang}
     snippet = snippet.replace("PAGE_CONTEXT", json.dumps(context))
-    return head + snippet + f'<script async src="{GTM_URL}"></script>\n' + end_head + body
+    before, script, after = head.partition("<script")
+    return before + snippet + f'<script async src="{GTM_URL}"></script>\n' + script + after + end_head + body
 
 
 class PageMetadata(HTMLParser):
@@ -66,21 +68,28 @@ class PageMetadata(HTMLParser):
         self.description = ""
         self.headings = {}
         self.heading_id = None
+        self.section_ids = []
 
     def handle_starttag(self, tag, attrs):
-        self.in_title = tag == "title"
         values = dict(attrs)
+        if tag == "title":
+            self.in_title = True
+        if tag == "section":
+            self.section_ids.append(values.get("id"))
         if tag == "meta" and values.get("name") == "description":
             self.description = values["content"]
-        if tag == "h2" and values.get("id"):
-            self.heading_id = values["id"]
-            self.headings[self.heading_id] = ""
+        if tag == "h2":
+            self.heading_id = values.get("id") or (self.section_ids[-1] if self.section_ids else None)
+            if self.heading_id:
+                self.headings[self.heading_id] = ""
 
     def handle_endtag(self, tag):
         if tag == "title":
             self.in_title = False
         if tag == "h2":
             self.heading_id = None
+        if tag == "section" and self.section_ids:
+            self.section_ids.pop()
 
     def handle_data(self, data):
         if self.in_title:
@@ -97,11 +106,13 @@ def build_local_page(section, lang, base_url):
         raise ValueError(f"Missing title or description for {lang}")
     section_url = base_url + section
     is_roadmo = section in site_layout.ROADMO_SECTIONS
+    is_discussion = section == site_layout.DISCUSSION_SECTION
     page_url = section_url + HOME_PATHS[lang]
     metadata = [f'<link rel="canonical" href="{page_url}">']
     for language, path in {**HOME_PATHS, "x-default": HOME_PATHS["en"]}.items():
         metadata.append(f'<link rel="alternate" hreflang="{language}" href="{section_url}{path}">')
-    guide_url = base_url + ("roadmo/llms.txt" if is_roadmo else "llms.txt")
+    guide_section = "roadmo/" if is_roadmo else section
+    guide_url = base_url + guide_section + "llms.txt"
     metadata.append(f'<link rel="describedby" type="text/plain" href="{guide_url}">')
     metadata.append('<meta name="robots" content="max-image-preview:large">')
     for prop, value in {
@@ -127,7 +138,7 @@ def build_local_page(section, lang, base_url):
             {"@id": base_url + "mcctl/#software"},
             {"@id": base_url + "roadmo/" + HOME_PATHS[lang] + "#webpage"},
             {"@id": site_layout.GITHUB + "tesla-ble-kmp"},
-            {"@id": site_layout.GITHUB + "codex-discussion-mcp"},
+            {"@id": base_url + site_layout.DISCUSSION_SECTION + HOME_PATHS[lang] + "#webpage"},
         ]
     if is_roadmo:
         app_id = base_url + "roadmo/#app"
@@ -138,6 +149,14 @@ def build_local_page(section, lang, base_url):
                                     "name": "Roadmo", "alternateName": "로드모",
                                     "url": base_url + "roadmo/", "operatingSystem": "iOS, iPadOS",
                                     "description": head.description, "publisher": {"@id": publisher["@id"]}})
+    if is_discussion:
+        code_id = section_url + "#software"
+        webpage["mainEntity"] = {"@id": code_id}
+        graph["@graph"].append({"@type": "SoftwareSourceCode", "@id": code_id,
+                                "name": "Codex Discussion MCP", "url": section_url,
+                                "codeRepository": DISCUSSION_REPO,
+                                "license": DISCUSSION_REPO + "/blob/main/LICENSE",
+                                "publisher": {"@id": publisher["@id"]}})
     payload = json.dumps(graph, ensure_ascii=False, indent=2).replace("<", r"\u003c")
     metadata.append(f'<script type="application/ld+json">\n{payload}\n    </script>')
     content = source.replace("  </head>", "    " + "\n    ".join(metadata) + "\n  </head>", 1)
@@ -203,29 +222,40 @@ def build_site(output, base_url=PUBLIC_URL):
         raise SystemExit("Initialize the mcctl source with: git submodule update --init")
 
     output.mkdir()
-    roadmo_guide = {lang: [] for lang in HOME_PATHS}
+    guides = {section: {lang: [] for lang in HOME_PATHS} for section in ("roadmo/", site_layout.DISCUSSION_SECTION)}
     for section in LOCAL_SECTIONS:
         for lang, path in HOME_PATHS.items():
             destination = output / section / path / "index.html"
             destination.parent.mkdir(exist_ok=True, parents=True)
             content, metadata = build_local_page(section, lang, base_url)
-            if section in site_layout.ROADMO_SECTIONS:
+            guide_section = "roadmo/" if section in site_layout.ROADMO_SECTIONS else section
+            if guide_section in guides:
                 url = base_url + section + path
-                roadmo_guide[lang].append(f"- [{metadata.title}]({url}): {metadata.description}")
+                entries = guides[guide_section][lang]
+                entries.append(f"- [{metadata.title}]({url}): {metadata.description}")
                 for fragment, label in metadata.headings.items():
-                    roadmo_guide[lang].append(f"  - [{label}]({url}#{fragment})")
+                    entries.append(f"  - [{label}]({url}#{fragment})")
             content = site_layout.render_layout(content, section, lang)
             destination.write_text(add_tag_manager(content, section, lang), encoding="utf-8")
-    guide = ["# Roadmo", "", "> Tesla vehicle control and trip logging on iPhone, with synced trip history on iPad."]
-    for lang, entries in roadmo_guide.items():
-        guide.extend(["", "## " + site_layout.LANGUAGE_NAMES[lang], "", *entries])
-    (output / "roadmo/llms.txt").write_text("\n".join(guide) + "\n", encoding="utf-8")
+    for section, by_lang in guides.items():
+        if section == site_layout.DISCUSSION_SECTION:
+            guide = ["# Codex Discussion MCP", "",
+                     "> Coding assistants consult Codex through a local MCP server and an optional discussion skill.",
+                     "", "## Sources", "",
+                     f"- [Source and README]({DISCUSSION_REPO}#readme)",
+                     f"- [Skill manual]({DISCUSSION_REPO}/blob/main/docs/skills.md)",
+                     f"- [Remote Codex CLI setup]({DISCUSSION_REPO}/blob/main/docs/remote-app-server.md)"]
+        else:
+            guide = ["# Roadmo", "", "> Tesla vehicle control and trip logging on iPhone, with synced trip history on iPad."]
+        for lang, entries in by_lang.items():
+            guide.extend(["", "## " + site_layout.LANGUAGE_NAMES[lang], "", *entries])
+        (output / section / "llms.txt").write_text("\n".join(guide) + "\n", encoding="utf-8")
     for name in ("en/index.html", "llms.txt"):
         destination = output / name
         destination.parent.mkdir(exist_ok=True)
         source = (ROOT / name).read_text(encoding="utf-8")
         destination.write_text(source.replace(PUBLIC_URL, base_url), encoding="utf-8")
-    shutil.copy2(ROOT / "favicon.svg", output / "favicon.svg")
+    shutil.copy2(ROOT / "favicon.ico", output / "favicon.ico")
     shutil.copytree(ROOT / "assets", output / "assets")
 
     mcctl = output / "mcctl"
