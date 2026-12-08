@@ -28,9 +28,9 @@ DIRECTORY = {
     "ja": ("サイト", "リソース", "サイトマップ"),
 }
 LABELS = {
-    "en": ("Home", "Open source", "Main navigation", "Choose a language", "Skip to content", "Project resources"),
-    "ko": ("홈", "오픈소스", "주 메뉴", "언어 선택", "본문으로 건너뛰기", "프로젝트 자료"),
-    "ja": ("ホーム", "オープンソース", "メインナビゲーション", "言語を選択", "本文へ移動", "プロジェクト資料"),
+    "en": ("Home", "Projects", "Main navigation", "Choose a language", "Skip to content", "Project resources"),
+    "ko": ("홈", "프로젝트", "주 메뉴", "언어 선택", "본문으로 건너뛰기", "프로젝트 자료"),
+    "ja": ("ホーム", "プロジェクト", "メインナビゲーション", "言語を選択", "本文へ移動", "プロジェクト資料"),
 }
 GITHUB = "https://github.com/smallmiro/"
 PROJECTS = {
@@ -70,7 +70,7 @@ def navigation(section, lang, root, language_root):
     roadmo = url("roadmo/" + HOME_PATHS[lang])
     roadmo_link = f'<a href="{roadmo}"{roadmo_current}>{roadmo_name}</a>'
     brand = f'<a class="ml-brand" href="{home}">MiroLab</a>'
-    projects = "".join(project_links)
+    projects = "".join(project_links) + roadmo_link
     is_project = section == "mcctl/" or section in ROADMO_SECTIONS
     project_nav = ""
     if section == "mcctl/":
@@ -87,13 +87,12 @@ def navigation(section, lang, root, language_root):
         nav_label=nav_label, skip=skip, language_label=lang_label, languages="".join(language_links),
         leading_links="" if is_project else brand + home_link,
         menu_label="MiroLab" if is_project else projects_label,
-        menu_links=home_link + projects + roadmo_link if is_project else projects,
-        trailing_links="" if is_project else roadmo_link,
+        menu_links=home_link + projects if is_project else projects,
         project_nav=project_nav,
     )
     site_label, resources_label, sitemap_label = DIRECTORY[lang]
     footer = FOOTER.substitute(
-        home=home, site_label=site_label, site_links=home_link + roadmo_link,
+        home=home, site_label=site_label, site_links=home_link,
         projects_label=projects_label, project_links=projects, resources_label=resources_label,
         sitemap=url("sitemap.xml"), sitemap_label=sitemap_label,
         project_credits="<!-- mcctl-credits -->" if section == "mcctl/" else "",

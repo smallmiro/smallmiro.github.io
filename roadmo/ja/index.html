@@ -3,25 +3,77 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="iPhone の Roadmo は Bluetooth でテスラの状態を確認し、走行を自動で記録します。走行距離、時間、推定電費を振り返り、iPad でも同期した履歴を確認できます。">
-    <title>Roadmo · iPhone でテスラを操作して走行を記録 | MiroLab</title>
+    <meta name="description" content="Roadmo はテスラ車の操作、Kakao Navi のルート案内、自動走行記録を備えた iPhone アプリです。現在は韓国限定で TestFlight テストを実施しており、iOS 27.2 以降が必要です。">
+    <title>Roadmo · テスラの車両操作と走行記録 | MiroLab</title>
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
     <link rel="stylesheet" href="../../assets/site.css?v=projects-1">
-    <link rel="stylesheet" href="../../assets/roadmo/pages.css?v=1">
+    <link rel="stylesheet" href="../../assets/roadmo/pages.css?v=2">
   </head>
   <body>
-    <main class="ml-content">
-      <div class="ml-road-intro">
-        <h1>Roadmo</h1>
-        <p>iPhone を Bluetooth でテスラ車に接続して、バッテリー残量、航続可能距離、ロック状態を確認できます。自動記録をオンにすると走行履歴や期間別レポートを表示できます。iCloud で同期した記録は iPad でも閲覧できます。</p>
+    <main class="ml-content road-landing">
+      <div class="road-hero">
+        <div class="road-hero-copy">
+          <h1>Roadmo</h1>
+          <p class="road-tagline">テスラの車両操作、ナビ、走行記録をひとつに</p>
+          <dl class="road-availability">
+            <div>
+              <dt>TestFlight ベータ版</dt>
+              <dd>現在、韓国のみを対象に TestFlight でテスト中です。App Store ではまだ公開されていません。</dd>
+            </div>
+            <div>
+              <dt>iOS 27.2 以降</dt>
+              <dd>Roadmo は Apple のオンデバイス Foundation Models を使う AI 機能のため、iOS 27.2 以降で動作します。Apple Intelligence が有効な対応端末では、モデルが走行レポートの要点を選びます。</dd>
+            </div>
+          </dl>
+        </div>
+        <figure class="road-figure road-cockpit">
+          <img src="../../assets/roadmo/driving-cockpit.webp" width="960" height="1420" alt="テスラのステアリングの上に置いた iPhone に走行ダッシュボードが表示されている様子。" fetchpriority="high">
+          <figcaption>運転席での Roadmo の利用イメージ</figcaption>
+        </figure>
       </div>
-      <a href="../../assets/roadmo/trip-report.webp"><img class="ml-road-cover" width="1600" height="900" src="../../assets/roadmo/trip-report.webp" alt="山道を走る車と、走行回数、距離、時間、推定消費電力量を表示した Roadmo の期間別レポート。"></a>
-      <div class="ml-stats">
-        <section class="ml-stat"><h2>走行履歴</h2><p>日ごとの走行を振り返り、選んだ期間の走行回数と合計距離を確認できます。</p></section>
-        <section class="ml-stat"><h2>期間別レポート</h2><p>総走行時間と距離に加え、100 km あたりの推定消費電力量を確認できます。</p></section>
+
+      <div class="road-features">
+        <section class="road-navigation">
+          <h2>走行データとルート案内をひと目で</h2>
+          <p>iPhone の横画面で速度、消費電力、バッテリー残量と Kakao Navi のルート案内を同時に確認できます。目的地を設定していなくても、安全運転のための通知を受け取れます。</p>
+          <figure class="road-figure">
+            <img src="../../assets/roadmo/driving-dashboard.webp" width="1440" height="663" alt="地図、次の曲がり角、速度、消費電力、安全運転の通知を表示した Roadmo の横向きダッシュボード。" loading="lazy">
+            <figcaption>サンプルデータを使った走行ダッシュボード</figcaption>
+          </figure>
+        </section>
+
+        <section class="road-vehicle">
+          <div>
+            <h2>近くのテスラ車を操作</h2>
+            <p>iPhone をスマートフォンキーとして登録すると、バッテリー残量、航続可能距離、ロック状態を確認できます。近くに駐車した車両を施錠・解錠し、トランクやフロントトランクを開けられます。</p>
+            <p>車両との Bluetooth Low Energy 接続には、Tesla BLE KMP の iOS 向けライブラリ Teslable を使用しています。</p>
+            <a class="road-library" href="https://github.com/smallmiro/tesla-ble-kmp/releases">Tesla BLE KMP のリリース <span aria-hidden="true">↗</span></a>
+          </div>
+          <figure class="road-figure">
+            <img src="../../assets/roadmo/vehicle-controls.webp" width="600" height="1305" alt="バッテリー、航続可能距離、ロック、ドア、トランク、フロントトランクを表示した Roadmo の車両画面。" loading="lazy">
+            <figcaption>サンプルデータを使った車両操作画面</figcaption>
+          </figure>
+        </section>
+
+        <section class="road-reports">
+          <div>
+            <h2>毎回の走行から期間別レポートまで</h2>
+            <p>自動記録をオンにすると、走行ルート、距離、時間、100 km あたりの推定消費電力量を振り返れます。期間を指定して統計を確認でき、iCloud で同期した走行履歴は iPad でも閲覧できます。</p>
+          </div>
+          <figure class="road-figure">
+            <img src="../../assets/roadmo/trip-report.webp" width="1600" height="900" alt="テスラが走る山道の上に走行回数、距離、時間、推定消費電力量を表示した Roadmo のレポートイメージ。" loading="lazy">
+            <figcaption>期間別レポートのイメージ</figcaption>
+          </figure>
+        </section>
       </div>
-      <nav class="ml-actions" aria-label="Roadmo のサポートとプライバシー"><a href="../support/ja/">サポート <span aria-hidden="true">→</span></a><a href="../privacy/ja/">プライバシーポリシー <span aria-hidden="true">→</span></a></nav>
-      <a class="ml-return" href="../../ja/#projects">MiroLab のプロジェクト一覧 <span aria-hidden="true">→</span></a>
+
+      <div class="road-links">
+        <nav class="ml-actions" aria-label="Roadmo のサポートとプライバシー">
+          <a href="../support/ja/">サポート <span aria-hidden="true">→</span></a>
+          <a href="../privacy/ja/">プライバシーポリシー <span aria-hidden="true">→</span></a>
+        </nav>
+        <a class="ml-return" href="../../ja/#projects">MiroLab のプロジェクト一覧 <span aria-hidden="true">→</span></a>
+      </div>
     </main>
   </body>
 </html>

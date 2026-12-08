@@ -4,6 +4,114 @@
 .ml-road-nav .nav a[aria-current] { color: var(--ml-green); text-decoration: underline; text-underline-offset: 6px; }
 html:has(.ml-road-nav) { scroll-padding-top: 80px; }
 
+.road-landing {
+  --road-surface: #151a24;
+  --road-accent: #c9baff;
+  padding-top: clamp(28px, 5vw, 64px);
+}
+.road-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .72fr);
+  align-items: center;
+  gap: clamp(28px, 6vw, 82px);
+  margin-bottom: clamp(40px, 6vw, 80px);
+}
+.road-hero-copy { max-width: 590px; }
+.road-landing .road-tagline {
+  margin-top: 14px;
+  max-width: 26ch;
+  font-size: clamp(24px, 3vw, 38px);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.road-availability {
+  display: grid;
+  gap: 16px;
+  margin: clamp(26px, 4vw, 44px) 0 0;
+}
+.road-availability div {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.road-availability dt {
+  color: var(--road-accent);
+  font-weight: 680;
+}
+.road-availability dd {
+  margin: 4px 0 0;
+  max-width: 53ch;
+  color: var(--text-subtle);
+}
+.road-figure { min-width: 0; margin: 0; }
+.road-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--road-surface);
+}
+.road-figure figcaption {
+  margin-top: 8px;
+  color: var(--text-subtle);
+  font-size: .8125rem;
+}
+.road-cockpit img {
+  aspect-ratio: 5 / 6;
+  object-fit: cover;
+  object-position: center 57%;
+  border-radius: 16px;
+}
+.road-features {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.road-features > section {
+  min-width: 0;
+  padding: clamp(18px, 2.8vw, 34px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--road-surface);
+}
+.road-features p {
+  max-width: 57ch;
+  margin-top: 10px;
+  color: var(--text-subtle);
+}
+.road-navigation { display: flex; flex-direction: column; }
+.road-navigation .road-figure { margin-top: auto; padding-top: 24px; }
+.road-vehicle, .road-reports {
+  display: grid;
+  align-items: center;
+  gap: clamp(18px, 3vw, 34px);
+}
+.road-vehicle { grid-template-columns: minmax(0, 1fr) minmax(0, .58fr); }
+.road-vehicle .road-figure { width: min(100%, 168px); justify-self: end; }
+.road-library {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 4px;
+  color: var(--road-accent);
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+.road-reports {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1fr);
+}
+.road-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 24px;
+  margin-top: 26px;
+}
+
 .road-doc-title { padding-bottom: clamp(20px, 4vw, 38px); border-bottom: 1px solid var(--line); }
 .road-doc-title h1 { font-size: clamp(32px, 5vw, 60px); }
 .road-doc-title .road-date { margin-top: 12px; color: var(--text-subtle); font-size: 15px; }
@@ -36,7 +144,12 @@ html:has(.ml-road-nav) { scroll-padding-top: 80px; }
   html:has(.ml-road-nav) { scroll-padding-top: 108px; }
   .road-toc { top: 114px; }
 }
+@media (max-width: 900px) {
+  .road-features { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 740px) {
+  .road-hero, .road-reports { grid-template-columns: minmax(0, 1fr); }
+  .road-cockpit { width: min(100%, 440px); }
   .road-doc-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 18px; }
   .road-toc { position: static; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
   .road-toc div { display: flex; flex-wrap: wrap; gap: 2px 16px; }
@@ -47,4 +160,8 @@ html:has(.ml-road-nav) { scroll-padding-top: 80px; }
   .road-table td { border: 0; padding: 4px 0; }
   .road-table td:first-child { color: #f1f4f5; font-size: 16px; }
   .road-table td + td::before { content: attr(data-label); margin-inline-end: .6em; color: #a3b1bc; font-weight: 600; }
+}
+@media (max-width: 380px) {
+  .road-vehicle { grid-template-columns: minmax(0, 1fr); }
+  .road-vehicle .road-figure { justify-self: start; }
 }

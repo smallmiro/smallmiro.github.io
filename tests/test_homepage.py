@@ -117,6 +117,7 @@ class HomepageTests(unittest.TestCase):
 
     def test_shared_layout_and_language_routes(self):
         languages = {"en": "", "ko": "ko/", "ja": "ja/"}
+        labels = {"en": "Projects", "ko": "프로젝트", "ja": "プロジェクト"}
         base = "https://smallmiro.github.io/www/"
         for section in ("", "roadmo/", "roadmo/support/", "roadmo/privacy/", "mcctl/"):
             for lang, path in languages.items():
@@ -128,6 +129,28 @@ class HomepageTests(unittest.TestCase):
                         self.assertEqual([a.get("class") for t, a in parser.elements if t == tag], [klass])
                     header = contents.split('<header class="ml-header">', 1)[1].split("</header>", 1)[0]
                     footer = contents.split('<footer class="ml-footer">', 1)[1].split("</footer>", 1)[0]
+                    url = base + section + path
+                    project_urls = {base + "mcctl/" + path, base + "roadmo/" + path,
+                                    "https://github.com/smallmiro/tesla-ble-kmp",
+                                    "https://github.com/smallmiro/codex-discussion-mcp"}
+                    main_nav = re.search(r'<nav class="ml-gnb".*?</nav>', header, re.S)[0]
+                    menu = re.search(r'<details class="ml-project-menu">.*?</details>', main_nav, re.S)[0]
+                    if not section:
+                        self.assertIn(f"<summary>{labels[lang]}</summary>", menu)
+                    menu_parser = HomepageParser()
+                    menu_parser.feed(menu)
+                    menu_urls = [urljoin(url, a["href"]) for t, a in menu_parser.elements if t == "a"]
+                    self.assertCountEqual(menu_urls, project_urls | ({base + path} if section else set()))
+                    outside_menu = HomepageParser()
+                    outside_menu.feed(main_nav.replace(menu, ""))
+                    self.assertTrue(project_urls.isdisjoint(
+                        urljoin(url, a["href"]) for t, a in outside_menu.elements if t == "a"))
+                    directory = footer.split(f'<h2>{labels[lang]}</h2>', 1)
+                    self.assertEqual(len(directory), 2)
+                    project_group = HomepageParser()
+                    project_group.feed(directory[1].split("</div>", 1)[0])
+                    self.assertCountEqual([urljoin(url, a["href"]) for t, a in project_group.elements if t == "a"],
+                                          project_urls)
                     self.assertEqual(header.count('class="ml-flag"'), 3)
                     self.assertNotRegex(header + footer, r'class="ml-brand"[^>]*>\s*<(?:img|svg)')
                     self.assertIn("© 2026 MiroLab", footer)
@@ -140,7 +163,6 @@ class HomepageTests(unittest.TestCase):
                                      base + "mcctl/" + path} <= footer_urls)
                     self.assertEqual(sum(t == "nav" and a.get("class") == "ml-gnb" for t, a in parser.elements), 1)
                     self.assertEqual(sum(a.get("id") == "ml-content" for _, a in parser.elements), 1)
-                    url = base + section + path
                     switches = [(a["hreflang"], urljoin(url, a["href"])) for t, a in parser.elements
                                 if t == "a" and "hreflang" in a]
                     self.assertCountEqual(switches, [(code, base + section + p) for code, p in languages.items()])

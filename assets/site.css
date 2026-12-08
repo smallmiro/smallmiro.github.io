@@ -12,27 +12,20 @@ a { color: inherit; }
 .ml-intro { margin-bottom: clamp(28px, 4vw, 44px); }
 .ml-content h1, .ml-content h2, .ml-content h3, .ml-content p { margin: 0; }
 .ml-content h1 { font-size: clamp(40px, 6.2vw, 78px); line-height: 1.06; letter-spacing: -.055em; text-wrap: balance; }
-.ml-content h1 em { color: var(--green); font-style: normal; }
-.ml-intro p, .ml-road-intro p { margin-top: 16px; max-width: 56ch; color: var(--text-subtle); font-size: clamp(16px, 1.6vw, 19px); }
+.ml-intro p { margin-top: 16px; max-width: 56ch; color: var(--text-subtle); font-size: clamp(16px, 1.6vw, 19px); }
 .ml-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .ml-card { min-width: 0; background: #13191f; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
 .ml-photo { width: 100%; aspect-ratio: 2.3; object-fit: cover; display: block; }
 .ml-photo.road { object-position: center 88%; }
 .ml-card-copy { display: flex; flex: 1; align-items: flex-start; flex-direction: column; padding: clamp(20px, 2.5vw, 30px); }
 .ml-content h2 { font-size: clamp(23px, 2.7vw, 31px); line-height: 1.2; letter-spacing: -.045em; }
-.ml-card-copy p, .ml-stat p { margin: 10px 0 24px; color: var(--text-subtle); max-width: 49ch; }
+.ml-card-copy p { margin: 10px 0 24px; color: var(--text-subtle); max-width: 49ch; }
 .ml-actions { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: auto; }
 .ml-actions a, .ml-return { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 650; color: var(--green); text-decoration: none; }
 .ml-actions a:hover, .ml-return:hover { text-decoration: underline; }
 .ml-small { border-top: 2px solid #4b5970; }
-.ml-road-intro { margin: 0 0 26px; }
-.ml-road-cover { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; background: #1c2340; }
-.ml-stats { margin: 34px 0 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.ml-stat { border-top: 1px solid var(--line); padding-top: 20px; }
-.ml-stat h2 { font-size: 23px; }
-.ml-stat p { margin-bottom: 6px; }
 @media (max-width: 640px) {
-  .ml-grid, .ml-stats { grid-template-columns: 1fr; }
+  .ml-grid { grid-template-columns: 1fr; }
   .ml-photo { aspect-ratio: 2; }
   .ml-content h1 { overflow-wrap: anywhere; }
 }
