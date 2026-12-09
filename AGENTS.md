@@ -16,7 +16,7 @@ MiroLab은 GitHub Pages에서 운영하는 정적 홈페이지다. **기본 표�
 
 사이트 디자인은 [DESIGN.md](DESIGN.md)를 기준으로 한다. 세 언어 홈페이지의 홈 링크와 제품 사이트의 MiroLab 메뉴에는 투명한 다크용 Open Path 가로형 로고를 사용한다. 로고 높이는 해당 위치 글꼴의 `1em`으로 맞춘다.
 
-홈은 Minecraft Server Manager, Tesla BLE KMP, Codex Discussion MCP와 테슬라 앱 Roadmo를 소개한다. mcctl, Roadmo, Codex Discussion MCP는 같은 언어의 내부 상세 페이지로 연결하고 Tesla BLE KMP는 GitHub 저장소로 연결한다. Roadmo 본문은 `roadmo/`, 이미지는 `assets/roadmo/`에 둔다. Codex Discussion MCP 본문은 `codex-discussion-mcp/`에 두고 원본 저장소의 README와 `docs/skills.md`를 기준으로 설치 및 토론 예시를 갱신한다. 원격 Codex CLI 접속은 `docs/remote-app-server.md`를 기준으로 안내한다.
+홈은 Minecraft Server Manager, Tesla BLE KMP, Codex Discussion MCP와 테슬라 앱 Roadmo를 소개한다. 네 프로젝트는 같은 언어의 내부 상세 페이지로 연결한다. Tesla BLE KMP는 고정된 서브모듈 `_sources/tesla-ble-kmp`의 `documents/html`에서 세 언어 매뉴얼을 생성한다. `scripts/tesla_manual.py`에서 장 경로와 목차를, `tesla-ble-kmp/`에서 소개 문구를 관리한다. AI 에이전트에는 원본의 `documents/md`를 안내한다. Roadmo 본문은 `roadmo/`, 이미지는 `assets/roadmo/`에 둔다. Codex Discussion MCP 본문은 `codex-discussion-mcp/`에 두고 원본 저장소의 README와 `docs/skills.md`를 기준으로 설치 및 토론 예시를 갱신한다. 원격 Codex CLI 접속은 `docs/remote-app-server.md`를 기준으로 안내한다.
 
 Roadmo의 App Store 지원 주소는 `/roadmo/support/`, 개인정보처리방침은 `/roadmo/privacy/`이다. 각 주소 뒤에 `ko/`와 `ja/`를 붙여 번역본을 제공한다. 앱 저장소의 `docs/support.md`와 `docs/privacy-policy.md`를 참고해 세 언어를 함께 갱신한다. 공개 페이지의 운영자·지원 담당자·개인정보 보호책임자는 `Junhwan Oh`이며, 문의 주소는 `mirolab.dev@gmail.com`이다.
 

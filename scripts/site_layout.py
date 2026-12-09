@@ -18,6 +18,9 @@ LAYOUT_JS = "layout.js?v=" + sha256((ASSETS / "layout.js").read_bytes()).hexdige
 HOME_PATHS = {"en": "", "ko": "ko/", "ja": "ja/"}
 ROADMO_SECTIONS = ("roadmo/", "roadmo/support/", "roadmo/privacy/")
 DISCUSSION_SECTION = "codex-discussion-mcp/"
+TESLA_SECTION = "tesla-ble-kmp/"
+TESLA_MENU = {"en": ("Get started", "API reference"), "ko": ("시작하기", "API 레퍼런스"),
+              "ja": ("はじめに", "API リファレンス")}
 DISCUSSION_MENU = {"en": ("Setup", "Usage"), "ko": ("설치", "사용법"), "ja": ("セットアップ", "使い方")}
 ROADMO_MENU = {
     "en": ("Overview", "Support", "Privacy Policy"),
@@ -44,7 +47,7 @@ LABELS = {
 GITHUB = "https://github.com/smallmiro/"
 PROJECTS = (
     ("Minecraft Server Manager", "mcctl/"),
-    ("Tesla BLE KMP", GITHUB + "tesla-ble-kmp"),
+    ("Tesla BLE KMP", TESLA_SECTION),
     ("Codex Discussion MCP", DISCUSSION_SECTION),
 )
 
@@ -85,6 +88,14 @@ def navigation(section, lang, root, language_root, logo_src):
     project_nav = ""
     if section == "mcctl/":
         project_nav = "<!-- mcctl-nav -->"
+    elif section.startswith(TESLA_SECTION):
+        links = []
+        for route, label in zip(("guide/getting-started/", "api/"), TESLA_MENU[lang]):
+            dest = TESLA_SECTION + route
+            links.append(f'<a href="{url(dest + HOME_PATHS[lang])}"{current if section == dest else ""}>{label}</a>')
+        project_nav = (f'<div class="ml-project-nav ble-nav"><div class="wrap">'
+                       f'<a class="brand" href="{url(TESLA_SECTION + HOME_PATHS[lang])}">Tesla BLE KMP</a>'
+                       f'<nav class="nav" aria-label="Tesla BLE KMP">{"".join(links)}</nav></div></div>')
     elif section == DISCUSSION_SECTION:
         setup, usage = DISCUSSION_MENU[lang]
         project_nav = (f'<div class="ml-project-nav cd-nav"><div class="wrap">'

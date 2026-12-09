@@ -150,6 +150,7 @@ class HomepageTests(unittest.TestCase):
                     actions = [urljoin(location, a["href"]) for a in anchors if "hreflang" not in a]
                     ctas = [urljoin(location, a["href"]) for a in anchors if a.get("class") == "ml-primary"]
                     self.assertCountEqual(ctas, [base + project[lang], base + "roadmo/" + path,
+                                                 base + "tesla-ble-kmp/" + path,
                                                  base + "codex-discussion-mcp/" + path])
                     self.assertCountEqual([urljoin(location, a["href"]) for t, a in mcctl.elements if t == "a"], [
                         base + project[lang],
@@ -159,13 +160,14 @@ class HomepageTests(unittest.TestCase):
                         "https://github.com/smallmiro/minecraft-server-manager/blob/main/LICENSE",
                     ])
                     self.assertIn(base + "roadmo/" + path, actions)
-                    self.assertIn("https://github.com/smallmiro/tesla-ble-kmp", actions)
+                    self.assertIn(base + "tesla-ble-kmp/" + path, actions)
 
     def test_shared_layout_and_language_routes(self):
         languages = {"en": "", "ko": "ko/", "ja": "ja/"}
         labels = {"en": "Projects", "ko": "프로젝트", "ja": "プロジェクト"}
         base = "https://smallmiro.github.io/www/"
-        for section in ("", "roadmo/", "roadmo/support/", "roadmo/privacy/", "mcctl/", "codex-discussion-mcp/"):
+        for section in ("", "roadmo/", "roadmo/support/", "roadmo/privacy/", "mcctl/", "codex-discussion-mcp/",
+                        "tesla-ble-kmp/", "tesla-ble-kmp/guide/getting-started/", "tesla-ble-kmp/api/"):
             for lang, path in languages.items():
                 with self.subTest(section=section, lang=lang):
                     contents = (self.site / section / path / "index.html").read_text(encoding="utf-8")
@@ -177,7 +179,7 @@ class HomepageTests(unittest.TestCase):
                     footer = contents.split('<footer class="ml-footer">', 1)[1].split("</footer>", 1)[0]
                     url = base + section + path
                     project_urls = {base + "mcctl/" + path, base + "roadmo/" + path,
-                                    "https://github.com/smallmiro/tesla-ble-kmp",
+                                    base + "tesla-ble-kmp/" + path,
                                     base + "codex-discussion-mcp/" + path}
                     main_nav = re.search(r'<nav class="ml-gnb".*?</nav>', header, re.S)[0]
                     menu = re.search(r'<details class="ml-project-menu">.*?</details>', main_nav, re.S)[0]
@@ -222,7 +224,7 @@ class HomepageTests(unittest.TestCase):
                     self.assertEqual(sum(t == "nav" and a.get("class") == "ml-gnb" for t, a in parser.elements), 1)
                     self.assertEqual(sum(a.get("id") == "ml-content" for _, a in parser.elements), 1)
                     switches = [(a["hreflang"], urljoin(url, a["href"])) for t, a in parser.elements
-                                if t == "a" and "hreflang" in a]
+                                if t == "a" and "data-set-lang" in a]
                     self.assertCountEqual(switches, [(code, base + section + p) for code, p in languages.items()])
                     for _, attrs in parser.elements:
                         for key in ("src", "href"):
@@ -336,6 +338,7 @@ class HomepageTests(unittest.TestCase):
                 self.assertIn(base + "mcctl/#software", mentioned)
                 self.assertIn(base + "mcctl/#software", [n["@id"] for n in project_graph["@graph"]])
                 self.assertIn(base + "roadmo/" + path + "#webpage", mentioned)
+                self.assertIn(base + "tesla-ble-kmp/#software", mentioned)
                 self.assertIn(base + "codex-discussion-mcp/" + path + "#webpage", mentioned)
 
     def test_analytics_loads_once_per_content_page(self):
@@ -409,6 +412,50 @@ class HomepageTests(unittest.TestCase):
             for fragment in ("setup", "usage", "remote-app-server"):
                 heading = re.search(f'<section [^>]*id="{fragment}"[^>]*>.*?<h2>(.*?)</h2>', page, re.S)[1]
                 self.assertIn(f"[{heading}]({base}{path}#{fragment})", guide)
+
+    def test_tesla_manual_links_and_translated_api_targets(self):
+        base = "https://preview.example/www/"
+        product = "tesla-ble-kmp/"
+        root = self.site / product
+        guides = "https://github.com/smallmiro/tesla-ble-kmp/tree/main/documents/md"
+        self.assertIn(guides, (self.site / "llms.txt").read_text())
+        self.assertIn(guides, (root / "llms.txt").read_text())
+        ids, links = {}, {}
+        for file in root.rglob("index.html"):
+            path = file.relative_to(self.site).as_posix().removesuffix("index.html")
+            url = base + path
+            parser = HomepageParser()
+            parser.feed(file.read_text())
+            targets = [a["id"] for _, a in parser.elements if "id" in a]
+            self.assertEqual(len(set(targets)), len(targets), path)
+            ids[url] = set(targets)
+            links[url] = [a for t, a in parser.elements if t == "a" and "href" in a]
+        self.assertEqual(len(ids), 60)
+        for url, anchors in links.items():
+            for a in anchors:
+                target = urlsplit(urljoin(url, a["href"]))
+                if target.netloc != "preview.example":
+                    continue
+                self.assertTrue(target.path.startswith("/www/"), (url, target))
+                destination = self.site / unquote(target.path).removeprefix("/www/")
+                if target.path.endswith("/"):
+                    destination /= "index.html"
+                self.assertTrue(destination.is_file(), (url, target))
+                if target.fragment:
+                    self.assertIn(unquote(target.fragment), ids[target._replace(fragment="").geturl()], url)
+        for lang in ("", "ko/", "ja/"):
+            home = base + product + lang
+            self.assertIn(guides, {a["href"] for a in links[home]})
+            start = (root / "guide/getting-started" / lang / "index.html").read_text()
+            self.assertIn(":sdk:linkDebugFrameworkIosArm64", start)
+            self.assertIn("iosSimulatorArm64/debugFramework/Teslable.framework", start)
+            api = base + product + "api/" + lang
+            self.assertEqual(ids[api], ids[base + product + "api/"])
+            self.assertTrue({"api-Vehicle-getState", "model-VehicleResult", "schema-ChargeState"} <= ids[api])
+            fragments = {a["href"] for a in links[api]}
+            for target in ids[api]:
+                if target.startswith(("api-", "schema-", "model-")):
+                    self.assertIn("#" + target, fragments)
 
     def test_mcctl_renders_native_language_pages(self):
         languages = {"en": "", "ko": "ko/", "ja": "ja/"}

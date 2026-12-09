@@ -19,6 +19,10 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory _site
 
 로컬 빌드와 PR 검사는 홈페이지 저장소에 기록된 서브모듈 커밋을 사용합니다. 운영 빌드는 원본 `main`을 가져와 해당 커밋으로 테스트·배포합니다. 매시간 17분에 변경을 확인하며, 즉시 반영하려면 Actions에서 **Publish MiroLab Pages → Run workflow**를 실행합니다. 공개 페이지의 `mcctl/source.json`에 실제 배포된 원본 커밋이 기록됩니다.
 
+## Tesla BLE KMP 매뉴얼
+
+`/tesla-ble-kmp/`의 개발 가이드와 API·Go 레퍼런스는 `_sources/tesla-ble-kmp` 서브모듈에 고정된 커밋의 `documents/html/{en,ko,ja}`에서 생성합니다. 원본을 갱신할 때는 세 언어의 `tesla-ble-kmp/*.json`에 있는 플랫폼 배포 안내도 확인합니다. 제품 홈의 차량 이미지는 같은 저장소의 iOS 샘플에 있는 `ClusterCarSide.jpg`를 WebP로 변환한 것입니다. AI용 매뉴얼은 원본 저장소에서 관리합니다. [AI용 Markdown 매뉴얼](https://github.com/smallmiro/tesla-ble-kmp/tree/main/documents/md)
+
 ## 배포
 
 홈페이지 자체를 수정할 때는 `develop`에서 작업하고 테스트 후 `main`에 병합합니다. GitHub Pages는 **GitHub Actions**를 배포 소스로 사용하며 `_site/`를 게시합니다. 루트 주소는 `smallmiro/smallmiro.github.io`, 프로젝트 주소는 `smallmiro/www`에서 배포합니다. 두 저장소는 mcctl 원본 변경을 각각 확인합니다. [배포 스킬](.agents/skills/deploy-pages/SKILL.md)

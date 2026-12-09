@@ -14,16 +14,17 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
 if __package__:
-    from . import site_layout
+    from . import site_layout, tesla_manual
 else:
     import site_layout
+    import tesla_manual
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "_sources" / "minecraft-server-manager"
 PUBLIC_URL = "https://www.mirolab.dev/"
 MCCTL_URL = "https://mcctl.mirolab.dev/"
 HOME_PATHS = site_layout.HOME_PATHS
-LOCAL_SECTIONS = ("", *site_layout.ROADMO_SECTIONS, site_layout.DISCUSSION_SECTION)
+LOCAL_SECTIONS = ("", *site_layout.ROADMO_SECTIONS, site_layout.DISCUSSION_SECTION, *tesla_manual.SECTIONS)
 DISCUSSION_REPO = site_layout.GITHUB + "codex-discussion-mcp"
 LOCALES = {"en": "en_US", "ko": "ko_KR", "ja": "ja_JP"}
 GTM_URL = "https://www.googletagmanager.com/gtm.js?id=GTM-WCM6VPFN"
@@ -99,8 +100,9 @@ class PageMetadata(HTMLParser):
             self.headings[self.heading_id] += data
 
 
-def build_local_page(section, lang, base_url):
-    source = (ROOT / section / HOME_PATHS[lang] / "index.html").read_text(encoding="utf-8")
+def build_local_page(section, lang, base_url, source=None):
+    if source is None:
+        source = (ROOT / section / HOME_PATHS[lang] / "index.html").read_text(encoding="utf-8")
     head = PageMetadata()
     head.feed(source)
     if not head.title or not head.description:
@@ -108,11 +110,12 @@ def build_local_page(section, lang, base_url):
     section_url = base_url + section
     is_roadmo = section in site_layout.ROADMO_SECTIONS
     is_discussion = section == site_layout.DISCUSSION_SECTION
+    is_tesla = section.startswith(tesla_manual.SECTION)
     page_url = section_url + HOME_PATHS[lang]
     metadata = [f'<link rel="canonical" href="{page_url}">']
     for language, path in {**HOME_PATHS, "x-default": HOME_PATHS["en"]}.items():
         metadata.append(f'<link rel="alternate" hreflang="{language}" href="{section_url}{path}">')
-    guide_section = "roadmo/" if is_roadmo else section
+    guide_section = project_guide(section)
     guide_url = base_url + guide_section + "llms.txt"
     metadata.append(f'<link rel="describedby" type="text/plain" href="{guide_url}">')
     metadata.append('<meta name="robots" content="max-image-preview:large">')
@@ -138,7 +141,7 @@ def build_local_page(section, lang, base_url):
         webpage["mentions"] = [
             {"@id": base_url + "mcctl/#software"},
             {"@id": base_url + "roadmo/" + HOME_PATHS[lang] + "#webpage"},
-            {"@id": site_layout.GITHUB + "tesla-ble-kmp"},
+            {"@id": base_url + tesla_manual.SECTION + "#software"},
             {"@id": base_url + site_layout.DISCUSSION_SECTION + HOME_PATHS[lang] + "#webpage"},
         ]
     if is_roadmo:
@@ -150,13 +153,16 @@ def build_local_page(section, lang, base_url):
                                     "name": "Roadmo", "alternateName": "로드모",
                                     "url": base_url + "roadmo/", "operatingSystem": "iOS, iPadOS",
                                     "description": head.description, "publisher": {"@id": publisher["@id"]}})
-    if is_discussion:
+    if is_tesla:
+        webpage["about"] = {"@id": base_url + tesla_manual.SECTION + "#software"}
+    if is_discussion or section == tesla_manual.SECTION:
+        repo = DISCUSSION_REPO if is_discussion else tesla_manual.REPO
         code_id = section_url + "#software"
         webpage["mainEntity"] = {"@id": code_id}
         graph["@graph"].append({"@type": "SoftwareSourceCode", "@id": code_id,
-                                "name": "Codex Discussion MCP", "url": section_url,
-                                "codeRepository": DISCUSSION_REPO,
-                                "license": DISCUSSION_REPO + "/blob/main/LICENSE",
+                                "name": "Codex Discussion MCP" if is_discussion else "Tesla BLE KMP",
+                                "url": section_url, "codeRepository": repo,
+                                "license": repo + "/blob/main/LICENSE",
                                 "publisher": {"@id": publisher["@id"]}})
     payload = json.dumps(graph, ensure_ascii=False, indent=2).replace("<", r"\u003c")
     metadata.append(f'<script type="application/ld+json">\n{payload}\n    </script>')
@@ -170,6 +176,8 @@ def content_dates():
         return {}
     dates = {}
     for section in LOCAL_SECTIONS:
+        if section.startswith(tesla_manual.SECTION):
+            continue
         for path in HOME_PATHS.values():
             source = section + path + "index.html"
             date = subprocess.check_output(
@@ -177,6 +185,14 @@ def content_dates():
             ).strip()
             if date:
                 dates[section + path] = date
+    for lang, path in HOME_PATHS.items():
+        date = subprocess.check_output(
+            ["git", "-C", str(ROOT), "log", "-1", "--format=%cs", "--",
+             "_sources/tesla-ble-kmp", f"tesla-ble-kmp/{lang}.json", "scripts/tesla_manual.py",
+             "templates/tesla-home.html"], text=True
+        ).strip()
+        if date:
+            dates.update({section + path: date for section in tesla_manual.SECTIONS})
     return dates
 
 
@@ -214,6 +230,14 @@ def write_sitemaps(output, base_url):
         file.write_text(text.replace(MCCTL_URL, base_url + "mcctl/"), encoding="utf-8")
 
 
+def project_guide(section):
+    if section in site_layout.ROADMO_SECTIONS:
+        return "roadmo/"
+    if section.startswith(tesla_manual.SECTION):
+        return tesla_manual.SECTION
+    return section
+
+
 def build_site(output, base_url=PUBLIC_URL):
     base_url = base_url.rstrip("/") + "/"
     if urlsplit(base_url).hostname == "smallmiro.github.io":
@@ -221,21 +245,30 @@ def build_site(output, base_url=PUBLIC_URL):
     builder = SOURCE / "website" / "build.py"
     if not builder.is_file():
         raise SystemExit("Initialize the mcctl source with: git submodule update --init")
+    if not (tesla_manual.SOURCE / "documents/html").is_dir():
+        raise SystemExit("Initialize the Tesla manual with: git submodule update --init _sources/tesla-ble-kmp")
+    commit = revision(tesla_manual.SOURCE, "HEAD")
+    manuals = {lang: tesla_manual.Manual(lang, path, commit) for lang, path in HOME_PATHS.items()}
 
     output.mkdir()
-    guides = {section: {lang: [] for lang in HOME_PATHS} for section in ("roadmo/", site_layout.DISCUSSION_SECTION)}
+    guides = {section: {lang: [] for lang in HOME_PATHS}
+              for section in ("roadmo/", site_layout.DISCUSSION_SECTION, tesla_manual.SECTION)}
     for section in LOCAL_SECTIONS:
         for lang, path in HOME_PATHS.items():
             destination = output / section / path / "index.html"
             destination.parent.mkdir(exist_ok=True, parents=True)
-            content, metadata = build_local_page(section, lang, base_url)
-            guide_section = "roadmo/" if section in site_layout.ROADMO_SECTIONS else section
+            source = None
+            if section.startswith(tesla_manual.SECTION):
+                source = manuals[lang].render(section.removeprefix(tesla_manual.SECTION))
+            content, metadata = build_local_page(section, lang, base_url, source)
+            guide_section = project_guide(section)
             if guide_section in guides:
                 url = base_url + section + path
                 entries = guides[guide_section][lang]
                 entries.append(f"- [{metadata.title}]({url}): {metadata.description}")
-                for fragment, label in metadata.headings.items():
-                    entries.append(f"  - [{label}]({url}#{fragment})")
+                if guide_section != tesla_manual.SECTION:
+                    for fragment, label in metadata.headings.items():
+                        entries.append(f"  - [{label}]({url}#{fragment})")
             content = site_layout.render_layout(content, section, lang)
             destination.write_text(add_tag_manager(content, section, lang), encoding="utf-8")
     for section, by_lang in guides.items():
@@ -246,11 +279,19 @@ def build_site(output, base_url=PUBLIC_URL):
                      f"- [Source and README]({DISCUSSION_REPO}#readme)",
                      f"- [Skill manual]({DISCUSSION_REPO}/blob/main/docs/skills.md)",
                      f"- [Remote Codex CLI setup]({DISCUSSION_REPO}/blob/main/docs/remote-app-server.md)"]
+        elif section == tesla_manual.SECTION:
+            guide = ["# Tesla BLE KMP", "",
+                     "> AI coding agents should use the upstream English Markdown manual in documents/md.",
+                     "", f"- [Agent manual]({tesla_manual.MARKDOWN})",
+                     f"- [Start here for KMP]({tesla_manual.LIBRARY_MD})",
+                     f"- [MiroLab manual source revision]({tesla_manual.REPO}/tree/{commit}/documents/html)"]
         else:
             guide = ["# Roadmo", "", "> Tesla vehicle control and trip logging on iPhone, with synced trip history on iPad."]
         for lang, entries in by_lang.items():
             guide.extend(["", "## " + site_layout.LANGUAGE_NAMES[lang], "", *entries])
         (output / section / "llms.txt").write_text("\n".join(guide) + "\n", encoding="utf-8")
+    for name in ("LICENSE", "NOTICE"):
+        shutil.copyfile(tesla_manual.SOURCE / name, output / tesla_manual.SECTION / (name + ".txt"))
     for name in ("en/index.html", "llms.txt"):
         destination = output / name
         destination.parent.mkdir(exist_ok=True)
