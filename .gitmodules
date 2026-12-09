@@ -3,3 +3,7 @@
 	url = https://github.com/smallmiro/minecraft-server-manager.git
 	branch = main
 	shallow = true
+[submodule "_sources/tesla-ble-kmp"]
+	path = _sources/tesla-ble-kmp
+	url = https://github.com/smallmiro/tesla-ble-kmp.git
+	shallow = true

@@ -26,9 +26,12 @@
 - [Skill manual](https://github.com/smallmiro/codex-discussion-mcp/blob/main/docs/skills.md): Install, invoke and update the skill in a coding assistant.
 - [Remote app-server guide](https://github.com/smallmiro/codex-discussion-mcp/blob/main/docs/remote-app-server.md): Connect the Codex CLI to a separate host over authenticated WebSocket and TLS. Codex Discussion MCP currently uses local stdio.
 
-## Other open-source projects
+## Tesla BLE KMP
 
-- [Tesla BLE KMP](https://github.com/smallmiro/tesla-ble-kmp): Kotlin Multiplatform library for communicating with Tesla vehicles over Bluetooth Low Energy on Android and iOS.
+- AI coding agents should refer to the [English Markdown manual in documents/md](https://github.com/smallmiro/tesla-ble-kmp/tree/main/documents/md). For KMP tasks, start with the [library overview](https://github.com/smallmiro/tesla-ble-kmp/blob/main/documents/md/11-lib-overview.md).
+- [Documentation index](https://www.mirolab.dev/tesla-ble-kmp/llms.txt): KMP guides, API methods and models, and the original Go SDK reference. Each English chapter links to related Markdown at the published manual’s source revision.
+- [Developer manual](https://www.mirolab.dev/tesla-ble-kmp/) · [개발 매뉴얼](https://www.mirolab.dev/tesla-ble-kmp/ko/) · [開発マニュアル](https://www.mirolab.dev/tesla-ble-kmp/ja/)
+- [Tesla BLE KMP source](https://github.com/smallmiro/tesla-ble-kmp): Kotlin Multiplatform library for communicating with Tesla vehicles over Bluetooth Low Energy on Android and iOS.
 
 ## Roadmo
 

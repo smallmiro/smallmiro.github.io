@@ -16,7 +16,7 @@ MiroLab은 GitHub Pages에서 운영하는 정적 홈페이지다. **기본 표�
 
 사이트 디자인은 [DESIGN.md](DESIGN.md)를 기준으로 한다. 세 언어 홈페이지의 홈 링크와 제품 사이트의 MiroLab 메뉴에는 투명한 다크용 Open Path 가로형 로고를 사용한다. 로고 높이는 해당 위치 글꼴의 `1em`으로 맞춘다.
 
-홈은 Minecraft Server Manager, Tesla BLE KMP, Codex Discussion MCP와 테슬라 앱 Roadmo를 소개한다. mcctl, Roadmo, Codex Discussion MCP는 같은 언어의 내부 상세 페이지로 연결하고 Tesla BLE KMP는 GitHub 저장소로 연결한다. Roadmo 본문은 `roadmo/`, 이미지는 `assets/roadmo/`에 둔다. Codex Discussion MCP 본문은 `codex-discussion-mcp/`에 두고 원본 저장소의 README와 `docs/skills.md`를 기준으로 설치 및 토론 예시를 갱신한다. 원격 Codex CLI 접속은 `docs/remote-app-server.md`를 기준으로 안내한다.
+홈은 Minecraft Server Manager, Tesla BLE KMP, Codex Discussion MCP와 테슬라 앱 Roadmo를 소개한다. 네 프로젝트는 같은 언어의 내부 상세 페이지로 연결한다. Tesla BLE KMP는 고정된 서브모듈 `_sources/tesla-ble-kmp`의 `documents/html`에서 세 언어 매뉴얼을 생성한다. `scripts/tesla_manual.py`에서 장 경로와 목차를, `tesla-ble-kmp/`에서 소개 문구를 관리한다. AI 에이전트에는 원본의 `documents/md`를 안내한다. Roadmo 본문은 `roadmo/`, 이미지는 `assets/roadmo/`에 둔다. Codex Discussion MCP 본문은 `codex-discussion-mcp/`에 두고 원본 저장소의 README와 `docs/skills.md`를 기준으로 설치 및 토론 예시를 갱신한다. 원격 Codex CLI 접속은 `docs/remote-app-server.md`를 기준으로 안내한다.
 
 Roadmo의 App Store 지원 주소는 `/roadmo/support/`, 개인정보처리방침은 `/roadmo/privacy/`이다. 각 주소 뒤에 `ko/`와 `ja/`를 붙여 번역본을 제공한다. 앱 저장소의 `docs/support.md`와 `docs/privacy-policy.md`를 참고해 세 언어를 함께 갱신한다. 공개 페이지의 운영자·지원 담당자·개인정보 보호책임자는 `Junhwan Oh`이며, 문의 주소는 `mirolab.dev@gmail.com`이다.
 
@@ -33,6 +33,8 @@ mcctl 콘텐츠는 원본 저장소의 `website/`에서 수정한다. `_sources/
 루트 `sitemap.xml`은 홈페이지의 `homepage-sitemap.xml`과 mcctl의 `mcctl/sitemap.xml`을 연결한다. 홈페이지 언어 경로를 바꾸면 빌더의 `HOME_PATHS`도 갱신한다. mcctl 페이지를 추가할 때는 원본 저장소의 `website/sitemap.xml`을 수정한다. 루트 `robots.txt`는 대표 도메인의 사이트맵을 안내한다.
 
 Search Console의 `mirolab.dev` 도메인 속성에는 `https://www.mirolab.dev/sitemap.xml`을 제출한다. 홈페이지 사이트맵의 `lastmod`는 해당 언어 본문 파일의 마지막 커밋 날짜를 사용한다. Roadmo의 `roadmo/llms.txt`와 Codex Discussion MCP의 `codex-discussion-mcp/llms.txt`는 빌드 시 실제 제목·설명·소제목에서 생성한다. 소제목을 바꿀 때 기존 링크의 `id`를 유지한다.
+
+Tesla BLE KMP의 세 언어 페이지는 `homepage-sitemap.xml`에 포함한다. 여러 원본을 조합하므로 각 페이지의 실제 변경일을 확인할 수 있을 때만 `lastmod`를 제공한다. 기술 문서의 구조화 데이터에는 KMP 또는 Go SDK 중 해당 장의 주제와 고정 커밋의 원본을 표시한다. `tesla-ble-kmp/llms.txt`는 최신 영문 Markdown 색인과 게시된 버전의 장별 참고 자료를 함께 안내한다.
 
 GTM 컨테이너 `GTM-WCM6VPFN`이 사이트 GA4의 기본 `page_view`를 전송한다. 언어별 콘텐츠 조회는 이벤트 이름을 `view_site_content`로 필터링한 이벤트 수로 집계한다. 각 본문에서 사이트 스트림 `G-9045B2G62B`에 한 번 전송하며, `content_group`과 이벤트 범위 맞춤 측정기준 `Site language`(`site_language`)로 나눌 수 있다. 프로젝트 카드 클릭은 `select_content`에 `content_id`, `content_group`, `site_language`를 함께 보낸다. mcctl은 원본의 별도 측정 스트림도 유지한다.
 
@@ -51,6 +53,6 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory _site
 
 ## 브랜치와 배포
 
-`develop`에서 작업하고 기능 PR은 `develop`을 대상으로 연다. 테스트와 **Check homepage**가 통과한 변경을 `main`에 병합하면 **Publish MiroLab Pages**가 빌드 결과를 배포한다. 커밋 제목은 짧은 명령형으로 작성하고, PR에 변경 내용과 검증 결과를 남긴다.
+이 저장소는 PR 생성이 잠겨 있으므로 기능 변경은 `develop`에 직접 통합한다. 커밋 제목은 짧은 명령형으로 작성한다. 배포 요청을 받으면 로컬 테스트와 **Check homepage**가 통과한 `develop` 커밋을 최신 `main`에 `git merge --no-ff <검증한 커밋 SHA>`로 직접 병합한다. 병합본을 검증하고 일반 푸시하면 **Publish MiroLab Pages**가 배포한다. 결과 보고에는 병합 SHA, 테스트 결과, 배포 링크를 남긴다.
 
 운영 도메인 `www.mirolab.dev`는 `smallmiro/www`에서, `smallmiro.github.io` 루트는 `smallmiro/smallmiro.github.io`에서 배포한다. 공통 홈페이지 변경은 두 저장소에 같은 릴리스를 반영한다. 운영 빌드는 mcctl 원본의 `main`을 사용하며 매시간 17분에도 변경을 확인한다. 배포 후 두 주소의 `mcctl/source.json`에서 적용된 커밋을 확인한다. [배포 스킬](.agents/skills/deploy-pages/SKILL.md)
