@@ -206,6 +206,15 @@ class Manual:
             return f'href="{url}"'
 
         body = re.sub(r'href="([^"]+)"', remap, body)
+        # Cloudflare's email obfuscator mistakes versioned Go module paths for email addresses.
+        def protect_go_command(match):
+            code = match[0]
+            if re.search(r'github\.com/[\w./-]+@v\d', code):
+                return "<!--email_off-->" + code + "<!--/email_off-->"
+            return code
+
+        if route in GO:
+            body = re.sub(r'<pre>.*?</pre>', protect_go_command, body, flags=re.S)
         body = re.sub(r'<div class="toc"><strong>(.*?)</strong>(.*?)</div>',
                       r'<details class="ble-toc"><summary>\1</summary>\2</details>', body, count=1, flags=re.S)
         # Scroll the table itself on narrow screens, keeping the document and its headings in view.

@@ -450,6 +450,9 @@ class HomepageTests(unittest.TestCase):
             start = (root / "guide/getting-started" / lang / "index.html").read_text()
             self.assertIn(":sdk:linkDebugFrameworkIosArm64", start)
             self.assertIn("iosSimulatorArm64/debugFramework/Teslable.framework", start)
+            go_sdk = (root / "go/sdk" / lang / "index.html").read_text()
+            protected = re.findall(r"<!--email_off--><pre>(.*?)</pre><!--/email_off-->", go_sdk, re.S)
+            self.assertTrue(any("github.com/teslamotors/vehicle-command@v0.4.1" in code for code in protected))
             api = base + product + "api/" + lang
             self.assertEqual(ids[api], ids[base + product + "api/"])
             self.assertTrue({"api-Vehicle-getState", "model-VehicleResult", "schema-ChargeState"} <= ids[api])
