@@ -43,14 +43,11 @@ class SitemapTests(unittest.TestCase):
                     group = groups[entry.findtext("s:loc", namespaces=NS)]
                     self.assertEqual(alternates, {**group, "x-default": group["en"]})
                     path = entry.findtext("s:loc", namespaces=NS).removeprefix(base) + "index.html"
-                    sources = [path]
-                    if path.startswith("tesla-ble-kmp/"):
-                        language = next((lang for lang in ("ko", "ja") if path.endswith("/" + lang + "/index.html")), "en")
-                        sources = ["_sources/tesla-ble-kmp", f"tesla-ble-kmp/{language}.json",
-                                   "scripts/tesla_manual.py", "templates/tesla-home.html"]
-                    expected_date = None if shallow else subprocess.check_output(
-                        ["git", "-C", str(ROOT), "log", "-1", "--format=%cs", "--", *sources], text=True
-                    ).strip() or None
+                    expected_date = None
+                    if not shallow and not path.startswith("tesla-ble-kmp/"):
+                        expected_date = subprocess.check_output(
+                            ["git", "-C", str(ROOT), "log", "-1", "--format=%cs", "--", path], text=True
+                        ).strip() or None
                     self.assertEqual(entry.findtext("s:lastmod", namespaces=NS), expected_date)
                 project = ET.parse(site / "mcctl/sitemap.xml")
                 pages = [node.text for node in project.findall("s:url/s:loc", NS)]

@@ -1,5 +1,14 @@
 {
-  "intro": "Connect an iOS or Android app directly to a Tesla over Bluetooth Low Energy. Use Kotlin or Swift to pair a phone key, read vehicle state and send commands.",
+  "intro": "Tesla BLE KMP is a Kotlin Multiplatform library for connecting iOS and Android apps directly to a Tesla over Bluetooth Low Energy. Use Swift or Kotlin to pair a phone key, read vehicle state and send commands.",
+  "image_alt": "Tesla vehicle shown in the Tesla BLE KMP iOS sample app",
+  "related_md": "Related Markdown for AI agents (English)",
+  "setup_source": "iOS framework build instructions",
+  "summaries": {
+    "guide/overview/": "Explore the features, platform support and installation options for Tesla BLE KMP, a Kotlin Multiplatform library for direct Bluetooth communication with Tesla vehicles.",
+    "guide/architecture/": "Trace a vehicle command through the Tesla BLE KMP modules and see how the library handles concurrency, broadcast events and cached sessions.",
+    "guide/vehicle-state/": "Read vehicle state in Tesla BLE KMP with vehicleStatus() and getState(), and receive live updates through vehicle.events.",
+    "guide/commands/": "Look up Tesla BLE KMP controls for locks, climate, charging and media, along with the session requirements and results of each command."
+  },
   "start": "Get started",
   "api": "API reference",
   "source": "Source on GitHub",
@@ -21,6 +30,7 @@
   "previous": "Previous",
   "next": "Next",
   "edition": "Manual source",
+  "upstream_index": "Upstream manual contents",
   "go_version": "Go reference baseline",
   "notice": "Unofficial community project. Independent of Tesla, Inc.",
   "license": "License and notices",

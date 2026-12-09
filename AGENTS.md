@@ -34,6 +34,8 @@ mcctl 콘텐츠는 원본 저장소의 `website/`에서 수정한다. `_sources/
 
 Search Console의 `mirolab.dev` 도메인 속성에는 `https://www.mirolab.dev/sitemap.xml`을 제출한다. 홈페이지 사이트맵의 `lastmod`는 해당 언어 본문 파일의 마지막 커밋 날짜를 사용한다. Roadmo의 `roadmo/llms.txt`와 Codex Discussion MCP의 `codex-discussion-mcp/llms.txt`는 빌드 시 실제 제목·설명·소제목에서 생성한다. 소제목을 바꿀 때 기존 링크의 `id`를 유지한다.
 
+Tesla BLE KMP의 세 언어 페이지는 `homepage-sitemap.xml`에 포함한다. 여러 원본을 조합하므로 각 페이지의 실제 변경일을 확인할 수 있을 때만 `lastmod`를 제공한다. 기술 문서의 구조화 데이터에는 KMP 또는 Go SDK 중 해당 장의 주제와 고정 커밋의 원본을 표시한다. `tesla-ble-kmp/llms.txt`는 최신 영문 Markdown 색인과 게시된 버전의 장별 참고 자료를 함께 안내한다.
+
 GTM 컨테이너 `GTM-WCM6VPFN`이 사이트 GA4의 기본 `page_view`를 전송한다. 언어별 콘텐츠 조회는 이벤트 이름을 `view_site_content`로 필터링한 이벤트 수로 집계한다. 각 본문에서 사이트 스트림 `G-9045B2G62B`에 한 번 전송하며, `content_group`과 이벤트 범위 맞춤 측정기준 `Site language`(`site_language`)로 나눌 수 있다. 프로젝트 카드 클릭은 `select_content`에 `content_id`, `content_group`, `site_language`를 함께 보낸다. mcctl은 원본의 별도 측정 스트림도 유지한다.
 
 ## 로컬 개발과 검증

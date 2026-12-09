@@ -100,8 +100,11 @@ class PageMetadata(HTMLParser):
             self.headings[self.heading_id] += data
 
 
-def build_local_page(section, lang, base_url, source=None):
-    if source is None:
+def build_local_page(section, lang, base_url, manual=None):
+    if manual:
+        route = section.removeprefix(tesla_manual.SECTION)
+        source = manual.render(route)
+    else:
         source = (ROOT / section / HOME_PATHS[lang] / "index.html").read_text(encoding="utf-8")
     head = PageMetadata()
     head.feed(source)
@@ -110,7 +113,6 @@ def build_local_page(section, lang, base_url, source=None):
     section_url = base_url + section
     is_roadmo = section in site_layout.ROADMO_SECTIONS
     is_discussion = section == site_layout.DISCUSSION_SECTION
-    is_tesla = section.startswith(tesla_manual.SECTION)
     page_url = section_url + HOME_PATHS[lang]
     metadata = [f'<link rel="canonical" href="{page_url}">']
     for language, path in {**HOME_PATHS, "x-default": HOME_PATHS["en"]}.items():
@@ -119,13 +121,16 @@ def build_local_page(section, lang, base_url, source=None):
     guide_url = base_url + guide_section + "llms.txt"
     metadata.append(f'<link rel="describedby" type="text/plain" href="{guide_url}">')
     metadata.append('<meta name="robots" content="max-image-preview:large">')
+    image, alt, width, height = "assets/mirolab-social.png", "MiroLab", 1200, 630
+    if manual:
+        image, alt, width, height = "assets/tesla-ble-kmp/vehicle.webp", manual.words["image_alt"], 980, 654
+    elif is_roadmo:
+        image, alt, width, height = "assets/roadmo/trip-report.webp", "Roadmo", 1600, 900
     for prop, value in {
-        "og:type": "website", "og:site_name": "MiroLab", "og:url": page_url,
+        "og:type": "article" if manual and route else "website", "og:site_name": "MiroLab", "og:url": page_url,
         "og:locale": LOCALES[lang], "og:title": head.title, "og:description": head.description,
-        "og:image": base_url + ("assets/roadmo/trip-report.webp" if is_roadmo else "assets/mirolab-social.png"),
-        "og:image:alt": "Roadmo" if is_roadmo else "MiroLab",
-        "og:image:width": "1600" if is_roadmo else "1200",
-        "og:image:height": "900" if is_roadmo else "630",
+        "og:image": base_url + image, "og:image:alt": alt,
+        "og:image:width": str(width), "og:image:height": str(height),
     }.items():
         metadata.append(f'<meta property="{prop}" content="{escape(value)}">')
     metadata.append('<meta name="twitter:card" content="summary_large_image">')
@@ -153,8 +158,8 @@ def build_local_page(section, lang, base_url, source=None):
                                     "name": "Roadmo", "alternateName": "로드모",
                                     "url": base_url + "roadmo/", "operatingSystem": "iOS, iPadOS",
                                     "description": head.description, "publisher": {"@id": publisher["@id"]}})
-    if is_tesla:
-        webpage["about"] = {"@id": base_url + tesla_manual.SECTION + "#software"}
+    if manual and route:
+        graph["@graph"].append(manual.chapter_schema(route, base_url + tesla_manual.SECTION, webpage))
     if is_discussion or section == tesla_manual.SECTION:
         repo = DISCUSSION_REPO if is_discussion else tesla_manual.REPO
         code_id = section_url + "#software"
@@ -164,6 +169,8 @@ def build_local_page(section, lang, base_url, source=None):
                                 "url": section_url, "codeRepository": repo,
                                 "license": repo + "/blob/main/LICENSE",
                                 "publisher": {"@id": publisher["@id"]}})
+        if manual:
+            webpage["about"] = {"@id": code_id}
     payload = json.dumps(graph, ensure_ascii=False, indent=2).replace("<", r"\u003c")
     metadata.append(f'<script type="application/ld+json">\n{payload}\n    </script>')
     content = source.replace("  </head>", "    " + "\n    ".join(metadata) + "\n  </head>", 1)
@@ -176,6 +183,7 @@ def content_dates():
         return {}
     dates = {}
     for section in LOCAL_SECTIONS:
+        # The shallow Tesla submodule and shared templates cannot date individual published chapters.
         if section.startswith(tesla_manual.SECTION):
             continue
         for path in HOME_PATHS.values():
@@ -185,14 +193,6 @@ def content_dates():
             ).strip()
             if date:
                 dates[section + path] = date
-    for lang, path in HOME_PATHS.items():
-        date = subprocess.check_output(
-            ["git", "-C", str(ROOT), "log", "-1", "--format=%cs", "--",
-             "_sources/tesla-ble-kmp", f"tesla-ble-kmp/{lang}.json", "scripts/tesla_manual.py",
-             "templates/tesla-home.html"], text=True
-        ).strip()
-        if date:
-            dates.update({section + path: date for section in tesla_manual.SECTIONS})
     return dates
 
 
@@ -257,16 +257,17 @@ def build_site(output, base_url=PUBLIC_URL):
         for lang, path in HOME_PATHS.items():
             destination = output / section / path / "index.html"
             destination.parent.mkdir(exist_ok=True, parents=True)
-            source = None
-            if section.startswith(tesla_manual.SECTION):
-                source = manuals[lang].render(section.removeprefix(tesla_manual.SECTION))
-            content, metadata = build_local_page(section, lang, base_url, source)
+            manual = manuals[lang] if section.startswith(tesla_manual.SECTION) else None
+            content, metadata = build_local_page(section, lang, base_url, manual)
             guide_section = project_guide(section)
             if guide_section in guides:
                 url = base_url + section + path
                 entries = guides[guide_section][lang]
                 entries.append(f"- [{metadata.title}]({url}): {metadata.description}")
-                if guide_section != tesla_manual.SECTION:
+                if manual and lang == "en" and section != tesla_manual.SECTION:
+                    route = section.removeprefix(tesla_manual.SECTION)
+                    entries.append(f"  - [Related Markdown for this edition]({manual.markdown_url(route)})")
+                if not manual or section == tesla_manual.SECTION + "api/":
                     for fragment, label in metadata.headings.items():
                         entries.append(f"  - [{label}]({url}#{fragment})")
             content = site_layout.render_layout(content, section, lang)
@@ -282,8 +283,10 @@ def build_site(output, base_url=PUBLIC_URL):
         elif section == tesla_manual.SECTION:
             guide = ["# Tesla BLE KMP", "",
                      "> AI coding agents should use the upstream English Markdown manual in documents/md.",
-                     "", f"- [Agent manual]({tesla_manual.MARKDOWN})",
+                     "", f"- [Current agent manual]({tesla_manual.MARKDOWN})",
                      f"- [Start here for KMP]({tesla_manual.LIBRARY_MD})",
+                     f"- [English Markdown index for this edition]({manuals['en'].markdown_url('')})",
+                     f"- [Go reference baseline]({tesla_manual.GO_BASELINE})",
                      f"- [MiroLab manual source revision]({tesla_manual.REPO}/tree/{commit}/documents/html)"]
         else:
             guide = ["# Roadmo", "", "> Tesla vehicle control and trip logging on iPhone, with synced trip history on iPad."]

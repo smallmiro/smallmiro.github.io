@@ -1,5 +1,14 @@
 {
-  "intro": "iOS・Android アプリを Bluetooth Low Energy でテスラ車に直接接続できます。Kotlin や Swift でスマートフォンのキーを登録し、車両の状態を取得したり、コマンドを送信したりできます。",
+  "intro": "Tesla BLE KMP は、iOS・Android アプリを Bluetooth Low Energy でテスラ車に直接接続する Kotlin Multiplatform ライブラリです。Swift や Kotlin でスマートフォンのキーを登録し、車両の状態を取得したり、コマンドを送信したりできます。",
+  "image_alt": "Tesla BLE KMP の iOS サンプルアプリに表示されるテスラ車",
+  "related_md": "AI エージェント向けの関連 Markdown 文書（英語）",
+  "setup_source": "iOS フレームワークのビルド手順の原文",
+  "summaries": {
+    "guide/overview/": "テスラ車と Bluetooth で直接通信する Kotlin Multiplatform ライブラリ Tesla BLE KMP の機能、対応プラットフォーム、導入方法を紹介します。",
+    "guide/architecture/": "車両コマンドが Tesla BLE KMP の各モジュールを通る経路と、並行処理、車両イベントの受信、セッションキャッシュの仕組みを解説します。",
+    "guide/vehicle-state/": "Tesla BLE KMP の vehicleStatus() と getState() で車両の状態を取得し、vehicle.events で車両からの更新を受け取る方法を解説します。",
+    "guide/commands/": "Tesla BLE KMP でドアロック、空調、充電、メディアを操作するコマンドと、各操作に必要なセッションや実行結果を確認できます。"
+  },
   "start": "はじめに",
   "api": "API リファレンス",
   "source": "GitHub リポジトリ",
@@ -21,6 +30,7 @@
   "previous": "前へ",
   "next": "次へ",
   "edition": "マニュアルの原文",
+  "upstream_index": "原典マニュアルの目次",
   "go_version": "Go リファレンスの基準",
   "notice": "Tesla, Inc. とは独立した非公式のコミュニティプロジェクトです。",
   "license": "ライセンスと著作権表示",

@@ -11,6 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "_sources/tesla-ble-kmp"
 SECTION = "tesla-ble-kmp/"
 REPO = "https://github.com/smallmiro/tesla-ble-kmp"
+RAW_REPO = "https://raw.githubusercontent.com/smallmiro/tesla-ble-kmp"
+GO_REPO = "https://github.com/teslamotors/vehicle-command"
+GO_BASELINE = GO_REPO + "/tree/a4b43c1"
 MARKDOWN = REPO + "/tree/main/documents/md"
 LIBRARY_MD = REPO + "/blob/main/documents/md/11-lib-overview.md"
 HOME = Template((ROOT / "templates/tesla-home.html").read_text(encoding="utf-8"))
@@ -45,6 +48,18 @@ GUIDE_GROUPS = (
     ("guide/error-handling/", "guide/troubleshooting/", "guide/architecture/"),
 )
 GO = tuple(route for route in FILES if route.startswith("go/"))
+# The Go agent manual groups topics differently from the human-readable chapters.
+GO_MARKDOWN = {
+    "go/overview/": "01-architecture",
+    "go/getting-started/": "09-recipes",
+    "go/ble-transport/": "02-ble-transport",
+    "go/protocol/": "03-protocol",
+    "go/sdk/": "04-go-api-reference",
+    "go/cli/": "06-cli-tools",
+    "go/commands/": "05-command-catalog",
+    "go/http-proxy/": "07-http-proxy",
+    "go/troubleshooting/": "08-errors",
+}
 CHAPTER_NUMBERS = {name[:2]: route for route, name in FILES.items() if route.startswith("guide/")}
 
 
@@ -90,6 +105,7 @@ class Manual:
                 self.documents[route] = body.split("</h1>", 1)[1]
                 lead = plain(between(body, '<p class="lead">', "</p>"))
                 self.descriptions[route] = re.split(r"(?<=[.!?])\s+(?=[A-Z가-힣])|(?<=。)", lead, maxsplit=1)[0]
+        self.descriptions.update(self.words["summaries"])
         route = "guide/getting-started/"
         installation, next_heading, flow = self.documents[route].partition('<h2 id="sec-flow">')
         if not next_heading:
@@ -101,6 +117,40 @@ class Manual:
         source = SECTION + current + self.language_path
         destination = SECTION + target + self.language_path
         return posixpath.relpath(destination, source) + "/"
+
+    def html_sources(self, route):
+        directory = f"{REPO}/blob/{self.commit}/documents/html/{self.lang}/"
+        urls = [directory + FILES[route] + ".html"]
+        if route == "guide/getting-started/":
+            urls.append(directory + "11-lib-user-guide.html#setup")
+        return urls
+
+    def markdown_url(self, route):
+        name = "README" if not route else GO_MARKDOWN.get(route, FILES[route])
+        return f"{RAW_REPO}/{self.commit}/documents/md/{name}.md"
+
+    def chapter_schema(self, route, product_url, webpage):
+        page_url = webpage["url"]
+        home = product_url + self.language_path
+        subject = {"@id": product_url + "#software"}
+        if route in GO:
+            subject = {"@type": "SoftwareSourceCode", "@id": GO_REPO, "name": "Tesla vehicle-command",
+                       "codeRepository": GO_REPO, "programmingLanguage": "Go"}
+        webpage["about"] = subject
+        webpage["breadcrumb"] = {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Tesla BLE KMP", "item": home},
+                {"@type": "ListItem", "position": 2, "name": self.titles[route], "item": page_url},
+            ],
+        }
+        article_id = page_url + "#article"
+        webpage["mainEntity"] = {"@id": article_id}
+        return {"@type": "TechArticle", "@id": article_id, "url": page_url,
+                "headline": self.titles[route], "description": self.descriptions[route], "inLanguage": self.lang,
+                "mainEntityOfPage": {"@id": webpage["@id"]}, "isPartOf": {"@id": home + "#webpage"},
+                "about": {"@id": subject["@id"]}, "isBasedOn": self.html_sources(route),
+                "citation": [self.markdown_url(route)] + ([GO_BASELINE] if route in GO else [])}
 
     def link_list(self, current, routes):
         links = []
@@ -189,13 +239,18 @@ class Manual:
             title += " · Go SDK"
         title += (" · Tesla BLE KMP" if route else "") + " · MiroLab"
         body = self.article(route) if route else self.home(root)
-        source_url = f'{REPO}/blob/{self.commit}/documents/html/{self.lang}/{FILES[route]}.html'
+        sources = self.html_sources(route)
+        edition = words["edition"] if route else words["upstream_index"]
         credits = (f'<div class="ble-credits"><p>{words["notice"]}</p><div>'
-                   f'<a href="{source_url}">{words["edition"]} · {self.commit[:7]}</a>'
+                   f'<a href="{sources[0]}">{edition} · {self.commit[:7]}</a>'
                    f'<a href="{root}/tesla-ble-kmp/LICENSE.txt">Apache-2.0</a>'
                    f'<a href="{root}/tesla-ble-kmp/NOTICE.txt">{words["license"]}</a>')
+        if route:
+            credits += f'<a hreflang="en" href="{self.markdown_url(route)}">{words["related_md"]}</a>'
+        if len(sources) > 1:
+            credits += f'<a href="{sources[1]}">{words["setup_source"]}</a>'
         if route in GO:
-            credits += (f'<a href="https://github.com/teslamotors/vehicle-command/tree/a4b43c1">'
+            credits += (f'<a href="{GO_BASELINE}">'
                         f'{words["go_version"]} · a4b43c1</a>')
         return f'''<!doctype html>
 <html lang="{self.lang}" class="ble-site">
