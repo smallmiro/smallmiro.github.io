@@ -51,6 +51,6 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory _site
 
 ## 브랜치와 배포
 
-`develop`에서 작업하고 기능 PR은 `develop`을 대상으로 연다. 테스트와 **Check homepage**가 통과한 변경을 `main`에 병합하면 **Publish MiroLab Pages**가 빌드 결과를 배포한다. 커밋 제목은 짧은 명령형으로 작성하고, PR에 변경 내용과 검증 결과를 남긴다.
+이 저장소는 PR 생성이 잠겨 있으므로 기능 변경은 `develop`에 직접 통합한다. 커밋 제목은 짧은 명령형으로 작성한다. 배포 요청을 받으면 로컬 테스트와 **Check homepage**가 통과한 `develop` 커밋을 최신 `main`에 `git merge --no-ff <검증한 커밋 SHA>`로 직접 병합한다. 병합본을 검증하고 일반 푸시하면 **Publish MiroLab Pages**가 배포한다. 결과 보고에는 병합 SHA, 테스트 결과, 배포 링크를 남긴다.
 
 운영 도메인 `www.mirolab.dev`는 `smallmiro/www`에서, `smallmiro.github.io` 루트는 `smallmiro/smallmiro.github.io`에서 배포한다. 공통 홈페이지 변경은 두 저장소에 같은 릴리스를 반영한다. 운영 빌드는 mcctl 원본의 `main`을 사용하며 매시간 17분에도 변경을 확인한다. 배포 후 두 주소의 `mcctl/source.json`에서 적용된 커밋을 확인한다. [배포 스킬](.agents/skills/deploy-pages/SKILL.md)
