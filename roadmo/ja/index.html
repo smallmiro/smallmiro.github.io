@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Roadmo はテスラ車の操作、Kakao Navi のルート案内、自動走行記録を備えた iPhone アプリです。現在は韓国限定で TestFlight テストを実施しており、iOS 27.2 以降が必要です。">
+    <meta name="description" content="Roadmo は Tesla BLE KMP ライブラリの動作をテスラの実車で検証するために開発した iPhone アプリです。スマートフォンキーで車両を操作し、走行履歴を確認できます。現在は韓国限定の TestFlight ベータ版で、iOS 27.2 以降が必要です。">
     <title>Roadmo · テスラの車両操作と走行記録 | MiroLab</title>
     <link rel="icon" sizes="16x16 32x32 48x48" href="../../favicon.ico">
     <link rel="stylesheet" href="../../assets/site.css?v=projects-1">
@@ -14,7 +14,7 @@
       <div class="road-hero">
         <div class="road-hero-copy">
           <h1>Roadmo</h1>
-          <p class="road-tagline">テスラの車両操作、ナビ、走行記録をひとつに</p>
+          <p class="road-tagline">Tesla BLE KMP の動作をテスラの実車で検証するために開発した iPhone アプリ</p>
           <dl class="road-availability">
             <div>
               <dt>TestFlight ベータ版</dt>
@@ -46,7 +46,7 @@
           <div>
             <h2>近くのテスラ車を操作</h2>
             <p>iPhone をスマートフォンキーとして登録すると、バッテリー残量、航続可能距離、ロック状態を確認できます。近くに駐車した車両を施錠・解錠し、トランクやフロントトランクを開けられます。</p>
-            <p>車両との Bluetooth Low Energy 接続には、Tesla BLE KMP の iOS 向けライブラリ Teslable を使用しています。</p>
+            <p>Roadmo は <a href="../../tesla-ble-kmp/ja/">Tesla BLE KMP</a> の iOS 向けライブラリ Teslable を使い、Bluetooth Low Energy 経由で車両の状態を読み取り、操作コマンドを送信します。</p>
             <a class="road-library" href="https://github.com/smallmiro/tesla-ble-kmp/releases">Tesla BLE KMP のリリース <span aria-hidden="true">↗</span></a>
           </div>
           <figure class="road-figure">

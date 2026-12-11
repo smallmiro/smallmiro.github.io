@@ -1,6 +1,6 @@
 # MiroLab
 
-> MiroLab publishes open-source software and apps. Its open-source projects include Minecraft Server Manager, Tesla BLE KMP and Codex Discussion MCP. Roadmo is an iPhone app for Tesla controls, Kakao Navi and automatic trip records.
+> MiroLab publishes open-source software and apps. Its open-source projects include Minecraft Server Manager, Tesla BLE KMP and Codex Discussion MCP. MiroLab built Roadmo for iPhone to test the Tesla BLE KMP library with real Tesla vehicles.
 
 ## MiroLab
 
@@ -35,11 +35,13 @@
 
 ## Roadmo
 
+MiroLab developed Roadmo to validate [Tesla BLE KMP](https://www.mirolab.dev/tesla-ble-kmp/) with real vehicles. Roadmo uses Teslable, the iOS library, to read vehicle data and send commands over Bluetooth Low Energy.
+
 - [Roadmo topic index](https://www.mirolab.dev/roadmo/llms.txt): Direct links to phone key setup, trip recording FAQs, data retention and privacy contacts in English, Korean and Japanese.
 - [English](https://www.mirolab.dev/roadmo/): Tesla controls, Kakao Navi, automatic trip records and driving reports. In TestFlight testing for South Korea only, with no App Store release yet. Requires iOS 27.2 or later for Roadmo’s Foundation Models integration.
 - [한국어](https://www.mirolab.dev/roadmo/ko/): 테슬라 차량 제어, 카카오내비 길안내, 자동 주행 기록과 리포트. 현재 한국에서만 TestFlight로 테스트 중이며 App Store에는 아직 출시되지 않았습니다. Foundation Models를 사용하는 로드모는 iOS 27.2 이상이 필요합니다.
 - [日本語](https://www.mirolab.dev/roadmo/ja/): テスラ車の操作、Kakao Navi のルート案内、自動走行記録とレポート。現在は韓国限定で TestFlight テストを実施しており、App Store ではまだ公開されていません。Foundation Models を使う Roadmo には iOS 27.2 以降が必要です。
-- [Tesla BLE KMP releases](https://github.com/smallmiro/tesla-ble-kmp/releases): Teslable is the iOS library Roadmo uses for the vehicle’s Bluetooth Low Energy connection.
+- [Tesla BLE KMP releases](https://github.com/smallmiro/tesla-ble-kmp/releases): Published versions of the library used by Roadmo.
 - [Roadmo support](https://www.mirolab.dev/roadmo/support/) · [한국어 지원](https://www.mirolab.dev/roadmo/support/ko/) · [日本語サポート](https://www.mirolab.dev/roadmo/support/ja/)
 - [App privacy policy](https://www.mirolab.dev/roadmo/privacy/) · [개인정보처리방침](https://www.mirolab.dev/roadmo/privacy/ko/) · [プライバシーポリシー](https://www.mirolab.dev/roadmo/privacy/ja/)
 
