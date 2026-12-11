@@ -289,7 +289,9 @@ def build_site(output, base_url=PUBLIC_URL):
                      f"- [Go reference baseline]({tesla_manual.GO_BASELINE})",
                      f"- [MiroLab manual source revision]({tesla_manual.REPO}/tree/{commit}/documents/html)"]
         else:
-            guide = ["# Roadmo", "", "> Tesla vehicle control and trip logging on iPhone, with synced trip history on iPad."]
+            guide = ["# Roadmo", "",
+                     "> MiroLab built Roadmo for iPhone to test Tesla BLE KMP with real Tesla vehicles. "
+                     "The app offers vehicle controls and trip logging, with synced trip history on iPad."]
         for lang, entries in by_lang.items():
             guide.extend(["", "## " + site_layout.LANGUAGE_NAMES[lang], "", *entries])
         (output / section / "llms.txt").write_text("\n".join(guide) + "\n", encoding="utf-8")
