@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Roadmo のお問い合わせ先と、スマートフォンキーの登録、経路案内、走行記録、iCloud 同期の手順をご案内します。">
+    <meta name="description" content="テスラ車の接続方法、走行記録が見つからないときの確認事項、Roadmo のメール窓口をご案内します。">
     <title>Roadmo サポート | MiroLab</title>
     <link rel="icon" sizes="16x16 32x32 48x48" href="../../../favicon.ico">
     <link rel="stylesheet" href="../../../assets/site.css?v=projects-1">
@@ -14,89 +14,15 @@
       <div class="road-doc-title">
         <h1>Roadmo サポート</h1>
       </div>
-      <div class="road-doc-layout">
-        <nav class="road-toc" aria-label="目次">
-          <h2>目次</h2>
-          <div>
-            <a href="#contact">お問い合わせ</a>
-            <a href="#setup">スマートフォンキーの登録</a>
-            <a href="#faq">よくある質問</a>
-            <a href="#privacy">プライバシーと記録の削除</a>
-            <a href="#safety">安全にお使いいただくために</a>
-          </div>
-        </nav>
-        <article class="road-prose" aria-label="Roadmo サポート">
-          <p>テスラ車への接続、メーターの表示、走行記録についてご案内します。iPhone では Bluetooth で車両に接続し、iPad では iCloud で同期した走行記録を閲覧できます。アプリの表示は現在韓国語のみで、経路案内は韓国内で利用できます。</p>
-          <h2 id="contact">お問い合わせ</h2>
-          <p>アプリの使い方は <a href="https://github.com/smallmiro/www/discussions/categories/q-a">GitHub の Q&amp;A</a> で質問できます。個人情報に関するご依頼はメールでお送りください。</p>
-          <p>サポート担当の Junhwan Oh へのご連絡は <!--email_off--><a href="mailto:mirolab.dev@gmail.com?subject=Roadmo%20support">mirolab.dev@gmail.com</a><!--/email_off--> までメールをお送りください。端末の機種、OS と Roadmo のバージョン、車種と年式、問題が起きた日時と画面をお知らせください。症状が分かるスクリーンショットも役立ちます。アプリのバージョンは Roadmo の「設定」→「アプリ情報」→「ビルドバージョン」で確認・コピーできます。</p>
-          <p>位置座標、自宅や勤務先の住所、車両識別番号（VIN）の全桁は送らないでください。VIN が必要な場合は末尾4文字で十分です。</p>
-          <h2 id="setup">スマートフォンキーの登録</h2>
-          <p>iOS 27.2 以降の iPhone、Bluetooth スマートフォンキーに対応したテスラ車、車両のキーカードを用意してください。iPad では iCloud で同期した走行記録を閲覧できます。</p>
-          <ol>
-            <li>Roadmo の初期設定を開始し、位置情報へのアクセスを許可します。画面消灯中や他のアプリの使用中も案内と経路記録を続けるには「常に」を選びます。</li>
-            <li>Bluetooth の使用を許可し、アプリに車両名と17桁の VIN を入力します。</li>
-            <li>車両の近くで車両の検索を開始します。接続したら、キーカードを車両のワイヤレス充電パッドに置き、車両の画面で承認します。</li>
-            <li>登録が完了したら通知を許可するか選びます。ホーム画面にバッテリー残量、航続可能距離、ロック状態が表示されます。</li>
-          </ol>
-          <p>車両を接続せずに履歴を開く場合は、初期設定で記録の閲覧を選んでください。位置情報と車両の設定は後から再開できます。</p>
-          <p>自動走行記録、位置・経路の記録、モーション・高度変化の記録、iCloud 同期は初期設定でオンになっています。不要な場合はアプリの記録・データ設定でオフにできます。</p>
-          <h2 id="faq">よくある質問</h2>
-          <details class="road-faq">
-            <summary>車両に接続できません</summary>
-            <p>車両の近くで Bluetooth をオンにし、iOS の Roadmo 設定で Bluetooth の使用を許可してください。スリープ中の車両は、ドアを開けるか Tesla アプリで起動してから再度お試しください。アプリは保存した VIN と一致する車両にのみ接続するため、車両の詳細で VIN を確認してください。キーの登録はアプリの車両管理で該当車両の詳細を開いて再開できます。アプリを開いたときに自動で接続するには、接続・権限の設定で自動接続をオンにします。</p>
-          </details>
-          <details class="road-faq">
-            <summary>キーの登録確認がタイムアウトしました</summary>
-            <p>キーカードを充電パッドに置いたまま、車両の画面で承認してください。タイムアウトした場合は登録状態の再確認を選びます。登録要求を再送せず、結果だけを確認できます。</p>
-          </details>
-          <details class="road-faq">
-            <summary>速度の表示が合いません</summary>
-            <p>車両の詳細設定で、取得する速度の単位を自動から mph または km/h に変更してみてください。車両から有効な速度を取得できないときは、直近の GPS 速度を使用します。</p>
-          </details>
-          <details class="road-faq">
-            <summary>車両の操作ボタンが使えません</summary>
-            <p>施錠・解錠、トランク、フランクの操作には、登録済みのキーと最新の車両状態が必要です。車両を停止してギアを P にしてください。フランクは遠隔操作で開けることだけができます。</p>
-          </details>
-          <details class="road-faq">
-            <summary>Siri でトランクや充電ポートを開けられますか？</summary>
-            <p>iPhone でアプリ名を入れて韓国語で話しかけると、トランクの開閉、フランクを開ける操作、充電ポートの開閉ができます。iPhone のロックが解除され、アプリが車両に接続済みで、車両がギア P で停止している必要があります。トランクとフランクは確認を求めてから実行します。接続していない場合は、先にアプリを開いて車両に接続してください。</p>
-          </details>
-          <details class="road-faq">
-            <summary>アプリから車両を削除した後もキーが残っています</summary>
-            <p>車両に登録したスマートフォンキーは、車両の画面を開き、「ロック」のキー一覧から削除してください。</p>
-          </details>
-          <details class="road-faq">
-            <summary>経路案内を利用できる地域はどこですか？</summary>
-            <p>Kakao Navi の経路案内は韓国内で利用できます。走行タブで場所を検索するか、お気に入りや履歴から目的地を選びます。車両の詳細で目的地の自動同期をオンにすると、車両に設定した目的地をアプリの案内に反映できます。音声案内やカメラの通知はアプリの音声・案内設定で変更できます。</p>
-          </details>
-          <details class="road-faq">
-            <summary>走行記録がない、または一部が欠けています</summary>
-            <p>アプリの記録・データ設定で自動走行記録をオンにしてください。車両と接続している間、車両が動き出すと記録が始まり、駐車して運転席のドアを開けると終わります。走行中に接続が切れたり車両データが欠けたりすると、その記録は一部欠落と表示されます。</p>
-          </details>
-          <details class="road-faq">
-            <summary>別の iPhone や iPad で走行履歴を見られますか？</summary>
-            <p>両方の端末で同じ Apple Account にサインインし、Roadmo の記録・データ設定で iCloud 同期がオンになっていることを確認してください。初期設定でオンです。記録が表示されない場合は、端末の設定で iCloud Drive と Roadmo の iCloud へのアクセスが許可されているか確認してください。</p>
-          </details>
-          <details class="road-faq">
-            <summary>機種変更や再インストールの際、記録を引き継げますか？</summary>
-            <p>新しい端末で iCloud 同期を有効にすると、同期済みの記録を取得できます。ファイルアプリにバックアップを保存し、Roadmo で復元することもできます。機種変更時はスマートフォンキーの再登録が必要です。</p>
-          </details>
-          <details class="road-faq">
-            <summary>スタンバイに車両のバッテリーを表示できますか？</summary>
-            <p>Roadmo を一度開き、iPhone のスタンバイ画面を長押しして車両バッテリーのウィジェットを追加してください。最後に受信した残量と時刻が表示されます。</p>
-          </details>
-          <details class="road-faq">
-            <summary>利用統計をオフにしたいです</summary>
-            <p>アプリの設定の「個人情報」で利用統計の共有をオフにしてください。</p>
-          </details>
-          <h2 id="privacy">プライバシーと記録の削除</h2>
-          <p>アカウント登録は不要です。走行記録は走行の詳細画面で個別に、またはアプリの記録・データ設定ですべて削除できます。iCloud 同期がオンの場合は他の端末にも反映されます。端末内に保存する情報、任意のサービスへの送信、削除方法は <a href="../../privacy/ja/">Roadmo プライバシーポリシー</a>で確認できます。</p>
-          <h2 id="safety">安全にお使いいただくために</h2>
-          <p>出発前に目的地や設定を確認し、アプリは停車中に操作してください。実際の道路状況、標識、交通法規に従い、アプリと車両の表示に違いがある場合は車両の表示を優先してください。</p>
-          <p>Roadmo は Tesla, Inc. と提携しておらず、同社の承認を受けたアプリではありません。Tesla、Model 3、Model Y は Tesla, Inc. の商標です。</p>
-        </article>
-      </div>
+      <article class="road-prose" aria-label="Roadmo サポート">
+        <h2 id="setup">車両を接続するには</h2>
+        <p id="safety">駐車した車の近くで iPhone の Bluetooth をオンにし、Roadmo でスマートフォンキーの登録を始めてください。車両の画面に登録のリクエストが表示されたら、キーカードで承認します。</p>
+        <h2 id="faq">走行記録が見つからないときは</h2>
+        <p>車両が接続され、アプリの記録・データ設定で自動記録がオンになっているか確認してください。iPad で記録を見るには、両方の端末で同じ Apple Account を使い、iCloud 同期をオンにします。</p>
+        <h2 id="contact">メールでのお問い合わせ</h2>
+        <p>問題が続く場合は、アプリのバージョンと症状を <!--email_off--><a href="mailto:mirolab.dev@gmail.com">mirolab.dev@gmail.com</a><!--/email_off--> までお知らせください。</p>
+        <p id="privacy"><a href="../../privacy/ja/">個人情報の取り扱いと走行記録の削除方法</a></p>
+      </article>
     </main>
   </body>
 </html>
