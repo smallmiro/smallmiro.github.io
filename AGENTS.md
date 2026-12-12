@@ -18,7 +18,7 @@ MiroLab은 GitHub Pages에서 운영하는 정적 홈페이지다. **기본 표�
 
 홈은 Minecraft Server Manager, Tesla BLE KMP, Codex Discussion MCP와 테슬라 앱 Roadmo를 소개한다. 네 프로젝트는 같은 언어의 내부 상세 페이지로 연결한다. Tesla BLE KMP는 고정된 서브모듈 `_sources/tesla-ble-kmp`의 `documents/html`에서 세 언어 매뉴얼을 생성한다. `scripts/tesla_manual.py`에서 장 경로와 목차를, `tesla-ble-kmp/`에서 소개 문구를 관리한다. AI 에이전트에는 원본의 `documents/md`를 안내한다. Roadmo 본문은 `roadmo/`, 이미지는 `assets/roadmo/`에 둔다. Codex Discussion MCP 본문은 `codex-discussion-mcp/`에 두고 원본 저장소의 README와 `docs/skills.md`를 기준으로 설치 및 토론 예시를 갱신한다. 원격 Codex CLI 접속은 `docs/remote-app-server.md`를 기준으로 안내한다.
 
-Roadmo의 App Store 지원 주소는 `/roadmo/support/`, 개인정보처리방침은 `/roadmo/privacy/`이다. 각 주소 뒤에 `ko/`와 `ja/`를 붙여 번역본을 제공한다. 앱 저장소의 `docs/support.md`와 `docs/privacy-policy.md`를 참고해 세 언어를 함께 갱신한다. 공개 페이지의 운영자·지원 담당자·개인정보 보호책임자는 `Junhwan Oh`이며, 문의 주소는 `mirolab.dev@gmail.com`이다.
+Roadmo의 App Store 지원 주소는 `/roadmo/support/`, 개인정보처리방침은 `/roadmo/privacy/`이다. 각 주소 뒤에 `ko/`와 `ja/`를 붙여 번역본을 제공한다. 앱 저장소의 `docs/support.md`와 `docs/privacy-policy.md`를 참고해 세 언어를 함께 갱신한다. 두 페이지는 짧게 작성하며, 공개 문의처에는 개인 이름 없이 `mirolab.dev@gmail.com`만 표시한다.
 
 헤더·주 메뉴·푸터는 `templates/site-header.html`, `templates/site-footer.html`과 `scripts/site_layout.py`에서 관리한다. `assets/layout.css`는 공통 스타일, `assets/layout.js`는 메뉴의 키보드 및 닫기 동작을 담당한다. 새 페이지는 언어별 본문을 추가하고 빌더의 `LOCAL_SECTIONS`에 등록해 레이아웃·언어 링크·사이트맵을 함께 생성한다. HTML과 CSS는 공백 두 칸, Python은 네 칸으로 들여쓴다.
 

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Read how Roadmo for iOS handles vehicle data, location, optional analytics, push notifications and deletion requests.">
+    <meta name="description" content="Learn what Roadmo stores, when it sends data to other services, and how to withdraw consent or delete your trips.">
     <title>Roadmo Privacy Policy | MiroLab</title>
     <link rel="icon" sizes="16x16 32x32 48x48" href="../../favicon.ico">
     <link rel="stylesheet" href="../../assets/site.css?v=projects-1">
@@ -15,174 +15,23 @@
         <h1>Roadmo Privacy Policy</h1>
         <p class="road-date"><time datetime="2026-12-07">Effective December 7, 2026</time></p>
       </div>
-      <div class="road-doc-layout">
-        <nav class="road-toc" aria-label="On this page">
-          <h2>On this page</h2>
-          <div>
-            <a href="#data">Information we process</a>
-            <a href="#providers">Service providers and international transfers</a>
-            <a href="#retention">Retention and deletion</a>
-            <a href="#choices">Your choices and rights</a>
-            <a href="#children">Children</a>
-            <a href="#safeguards">Safeguards</a>
-            <a href="#contact">Privacy contact</a>
-            <a href="#changes">Changes to this policy</a>
-          </div>
-        </nav>
-        <article class="road-prose" aria-label="Roadmo Privacy Policy">
-          <p>Junhwan Oh operates Roadmo for iOS and handles personal information under the Korean Personal Information Protection Act and other applicable laws.</p>
-          <p>Roadmo has no accounts or sign-in. The developer does not collect your name, phone number or email through the app. Your vehicle data, trips and location history stay on your device and, with iCloud sync, in your own iCloud account. The developer cannot access these records.</p>
-          <p>Automatic trip recording, location and route recording, motion and elevation recording, and iCloud sync are on by default. You can turn each off in the app’s trip and data settings.</p>
-          <p>Usage analytics are optional and exclude your location, destinations and vehicle identification number (VIN). Roadmo has no ads, does not collect advertising identifiers, does not track people across other companies’ apps or sites, and does not sell personal information. Roadmo is independent of Tesla, Inc. and is not endorsed by Tesla.</p>
-          <h2 id="data">Information we process</h2>
-          <table class="road-table">
-            <thead>
-              <tr>
-                <th scope="col">Information</th>
-                <th scope="col">Purpose</th>
-                <th scope="col">Storage</th>
-                <th scope="col">When it leaves your device</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td data-label="Information">Vehicle readings, vehicle name and VIN</td>
-                <td data-label="Purpose">Speed, gear, battery, charging status, odometer, vehicle location, vehicle status and the destination set in the vehicle are read over Bluetooth for the home screen, dashboard, widget and trip history. You enter the vehicle name and VIN. The last battery reading for the StandBy widget is kept in iOS Keychain.</td>
-                <td data-label="Storage">Your device</td>
-                <td data-label="When it leaves your device">As part of trip records to your iCloud account when iCloud sync is on.</td>
-              </tr>
-              <tr>
-                <td data-label="Information">Phone key</td>
-                <td data-label="Purpose">Registers your phone with your vehicle and authenticates the connection.</td>
-                <td data-label="Storage">iOS Keychain</td>
-                <td data-label="When it leaves your device">Registration and authentication data are exchanged only with the vehicle over Bluetooth. The private key stays in Keychain.</td>
-              </tr>
-              <tr>
-                <td data-label="Information">Current location</td>
-                <td data-label="Purpose">Navigation and road safety alerts. When route recording is on (the default), Roadmo saves your route, speed, heading, altitude and accuracy during drives, and records the speed limit and your vehicle speed at enforcement cameras passed during navigation. With Always location access, navigation and route recording continue while the screen is off or another app is open.</td>
-                <td data-label="Storage">Your device</td>
-                <td data-label="When it leaves your device">To Kakao Mobility during navigation or place search, and to your iCloud when iCloud sync is on.</td>
-              </tr>
-              <tr>
-                <td data-label="Information">Home location</td>
-                <td data-label="Purpose">If you set a home in driving reports, Roadmo uses it to tell which arrivals are away from home.</td>
-                <td data-label="Storage">Your device</td>
-                <td data-label="When it leaves your device">Never.</td>
-              </tr>
-              <tr>
-                <td data-label="Information">Arrival location</td>
-                <td data-label="Purpose">Looks up the types of places near the end of a trip for your driving report. With a home set, arrivals away from home are looked up automatically. Without one, only the arrivals you choose are looked up. You can turn this off.</td>
-                <td data-label="Storage">Your device</td>
-                <td data-label="When it leaves your device">To Apple Maps when a lookup runs. Lookup results are excluded from iCloud and backups.</td>
-              </tr>
-              <tr>
-                <td data-label="Information">Motion and altitude</td>
-                <td data-label="Purpose">When motion and elevation recording is on (the default), acceleration, rotation and barometric elevation changes on supported devices are recorded for driving-style analysis.</td>
-                <td data-label="Storage">Your device</td>
-                <td data-label="When it leaves your device">To your iCloud when iCloud sync is on.</td>
-              </tr>
-              <tr>
-                <td data-label="Information">Search terms and destinations</td>
-                <td data-label="Purpose">Place search, navigation, recent destinations and favorites. Recent destinations and favorites are not synced to iCloud.</td>
-                <td data-label="Storage">Your device</td>
-                <td data-label="When it leaves your device">To Kakao Mobility when you search or navigate.</td>
-              </tr>
-              <tr>
-                <td data-label="Information">Trip records</td>
-                <td data-label="Purpose">Trip history and statistics.</td>
-                <td data-label="Storage">Your device</td>
-                <td data-label="When it leaves your device">To your iCloud when iCloud sync is on, or to the location or recipient you choose when you save or share a backup file (trip data and vehicle names).</td>
-              </tr>
-              <tr>
-                <td data-label="Information">Driving reports</td>
-                <td data-label="Purpose">Per-trip and period reports. When Apple Intelligence is available, on-device Apple Foundation Models selects which observations to highlight. The model receives no coordinates, place names or vehicle identifiers, and Roadmo uses no off-device models.</td>
-                <td data-label="Storage">Your device</td>
-                <td data-label="When it leaves your device">Excluded from iCloud and backups. Sent only where you export them.</td>
-              </tr>
-              <tr>
-                <td data-label="Information">App usage statistics</td>
-                <td data-label="Purpose">With your consent, screen views, button identifiers, completed-trip duration and distance, app instance ID, device model, OS version and approximate country or region help improve features.</td>
-                <td data-label="Storage">Google Firebase</td>
-                <td data-label="When it leaves your device">To Google when usage sharing is on.</td>
-              </tr>
-              <tr>
-                <td data-label="Information">Push notification tokens</td>
-                <td data-label="Purpose">APNs and Firebase Cloud Messaging tokens and a Firebase installation ID deliver app notifications when you allow them.</td>
-                <td data-label="Storage">Apple and Google Firebase</td>
-                <td data-label="When it leaves your device">To Apple and Google when notifications are allowed.</td>
-              </tr>
-            </tbody>
-          </table>
-          <p>Roadmo requests iOS location, Bluetooth, motion and notification permissions for the features that use them. Other features remain available if you decline. When you ask Siri to control the trunk, frunk or charge port, Apple processes the speech and Roadmo receives only the requested action.</p>
-          <h2 id="providers">Service providers and international transfers</h2>
-          <table class="road-table">
-            <thead>
-              <tr>
-                <th scope="col">Recipient</th>
-                <th scope="col">Purpose and information</th>
-                <th scope="col">Destination</th>
-                <th scope="col">When and how</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td data-label="Recipient">Google LLC · Firebase Analytics and Cloud Messaging</td>
-                <td data-label="Purpose and information">Usage statistics, app instance ID, push tokens and Firebase installation ID for analytics or notifications.</td>
-                <td data-label="Destination">United States and other countries hosting Google data centers</td>
-                <td data-label="When and how">Over the network after you consent to analytics or allow notifications.</td>
-              </tr>
-              <tr>
-                <td data-label="Recipient">Kakao Mobility · Kakao Navi SDK</td>
-                <td data-label="Purpose and information">Current location, departure point, destination, route and search terms for navigation, search and traffic information.</td>
-                <td data-label="Destination">South Korea</td>
-                <td data-label="When and how">Over the network when you navigate or search, including navigation that continues while the screen is off.</td>
-              </tr>
-              <tr>
-                <td data-label="Recipient">Apple Inc. · iCloud, Maps, Apple Push Notification service and Siri</td>
-                <td data-label="Purpose and information">Trip records for sync, arrival location for nearby places, device tokens for notifications, and Siri requests for voice commands.</td>
-                <td data-label="Destination">United States and other countries hosting Apple data centers</td>
-                <td data-label="When and how">iCloud sync is on by default. Other transfers happen over the network when you use the feature.</td>
-              </tr>
-            </tbody>
-          </table>
-          <p>Each provider applies its own privacy policy. To avoid these transfers, turn off usage sharing, notifications, iCloud sync and nearby-place lookups, and avoid navigation, search and Siri vehicle controls. Those features then become unavailable. <a href="https://policies.google.com/privacy">Google Privacy Policy</a> · <a href="https://firebase.google.com/support/privacy">Firebase privacy</a> · <a href="https://www.kakaomobility.com/">Kakao Mobility</a> · <a href="https://www.apple.com/legal/privacy/">Apple Privacy Policy</a></p>
-          <h2 id="retention">Retention and deletion</h2>
-          <ul>
-            <li>Local records are kept until you delete them in Roadmo or remove the app.</li>
-            <li>Synced trips remain in your iCloud until you delete the records in Roadmo or delete the app’s data in iCloud settings. Deleting in Roadmo also removes them from your other synced devices.</li>
-            <li>Driving reports and your home location stay on your device. Deleting a trip clears its report, and removing the home deletes the home location.</li>
-            <li>Backup files and exported reports remain wherever you saved them until you delete them.</li>
-            <li>Usage statistics are deleted after the Google Analytics retention period, up to 14 months.</li>
-            <li>Push tokens cease to be used when you disable notifications or remove the app. Firebase deletes them according to its policy.</li>
-          </ul>
-          <h2 id="choices">Your choices and rights</h2>
-          <ul>
-            <li>Turn off usage sharing in the privacy section of Roadmo’s settings to withdraw analytics consent. Collection stops from then on. Disable notifications in Roadmo’s push notification settings or in iOS notification settings.</li>
-            <li>In iOS Settings, open Roadmo to change location, Bluetooth and motion permissions.</li>
-            <li>In the app’s trip and data settings, you can separately turn off automatic trip recording, location and route recording, motion and elevation recording, iCloud sync, and nearby-place lookups, and remove your home location. Samples already saved remain until you delete the trip.</li>
-            <li>Delete a trip from its details, or delete all saved trips in the app’s trip and data settings. Removing Roadmo deletes its locally stored records. iOS Keychain items such as the phone key can remain on the device after the app is removed. Remove the phone key from the vehicle’s key list on the vehicle display.</li>
-            <li>Email the privacy contact below to request access, correction, deletion or suspension of processing. Roadmo has no user accounts, so Firebase statistics can rarely be linked to a specific person. To stop collection, turn off usage sharing.</li>
-          </ul>
-          <h2 id="children">Children</h2>
-          <p>Roadmo is not directed at children under 14 and does not knowingly collect their personal information.</p>
-          <h2 id="safeguards">Safeguards</h2>
-          <p>Private keys remain in iOS Keychain. iOS Data Protection protects local records. Usage statistics and Siri requests exclude location coordinates, destination names, VINs and cryptographic keys. Builds distributed through the App Store and TestFlight do not store diagnostic logs. Feature-specific information is processed only while that feature is on or in use.</p>
-          <h2 id="contact">Privacy contact</h2>
-          <p>For access requests or privacy questions, contact Roadmo’s privacy officer, Junhwan Oh, at <!--email_off--><a href="mailto:mirolab.dev@gmail.com">mirolab.dev@gmail.com</a><!--/email_off-->. In South Korea, you can also contact these organizations about privacy concerns:</p>
-          <ul>
-            <li>
-          <a href="https://privacy.kisa.or.kr/">Personal Information Infringement Report Center</a> · 118</li>
-            <li>
-          <a href="https://www.kopico.go.kr/">Personal Information Dispute Mediation Committee</a> · 1833-6972</li>
-            <li>
-          <a href="https://www.spo.go.kr/">Supreme Prosecutors’ Office, Cyber Investigation</a> · 1301</li>
-            <li>
-          <a href="https://ecrm.police.go.kr/">Korean National Police Agency, Cyber Bureau</a> · 182</li>
-          </ul>
-          <h2 id="changes">Changes to this policy</h2>
-          <p>Changes will be announced on this page at least seven days before they take effect. Changes that materially affect your rights will be announced at least 30 days in advance.</p>
-        </article>
-      </div>
+      <article class="road-prose" aria-label="Roadmo Privacy Policy">
+        <h2 id="data">Vehicle and trip data</h2>
+        <p>Roadmo works without an account. It uses vehicle data and your vehicle identification number (VIN) to connect and display the dashboard. Location, route, motion and altitude data support navigation and trip recording. With location access set to Always, navigation and route recording continue when the screen is off.</p>
+        <p id="safeguards">The phone key’s private key stays in the iOS Keychain. Automatic trip recording, route logging, motion and altitude logging, and iCloud sync are on by default. Your trips are stored on your device and in your own iCloud account. MiroLab cannot read them.</p>
+        <h2 id="providers">When data leaves your device</h2>
+        <ul>
+          <li>For directions and place searches, Kakao Mobility in South Korea receives your location, starting point, destination, route and search terms.</li>
+          <li>Apple Maps receives arrival coordinates for nearby place lookups. Once you set a home location, Roadmo looks up other arrivals automatically. Apple processes voice requests when you use Siri to control your car.</li>
+          <li>If you agree to share analytics, Google Firebase retains app activity, trip duration and distance, app identifiers, device information and approximate region for up to 14 months. If you allow notifications, Google and Apple process installation identifiers or notification tokens. Both companies process data in the US and other countries where they operate data centers.</li>
+        </ul>
+        <h2 id="retention">Settings and deletion</h2>
+        <p id="choices">Trips are kept until you delete them. In Roadmo’s trip and data settings, you can delete trips or turn off recording, sync and place lookups. Deletions sync across devices when sync is on. Delete exports where you saved them and remove a registered phone key from the car’s key list. Turn off analytics in Roadmo’s privacy settings and manage notifications and location in iOS Settings.</p>
+        <h2 id="contact">Privacy contact</h2>
+        <p>For access, correction, deletion or a request to stop processing, email <!--email_off--><a href="mailto:mirolab.dev@gmail.com">mirolab.dev@gmail.com</a><!--/email_off-->. MiroLab uses your email address and message to reply.</p>
+        <p id="children">Roadmo is intended for ages 14 and up. It does not track users for advertising or sell personal data.</p>
+        <p id="changes">We post changes here 7 days before they take effect, or 30 days ahead for changes that materially affect your rights.</p>
+      </article>
     </main>
   </body>
 </html>

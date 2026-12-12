@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="iOS アプリ Roadmo の車両データ、位置情報、任意の利用統計、通知の取り扱いと削除の手続きを説明します。">
+    <meta name="description" content="Roadmo が端末に保存する情報、外部サービスに送る情報、同意の撤回や走行記録の削除方法をご案内します。">
     <title>Roadmo プライバシーポリシー | MiroLab</title>
     <link rel="icon" sizes="16x16 32x32 48x48" href="../../../favicon.ico">
     <link rel="stylesheet" href="../../../assets/site.css?v=projects-1">
@@ -15,174 +15,23 @@
         <h1>Roadmo プライバシーポリシー</h1>
         <p class="road-date"><time datetime="2026-12-07">施行日 2026年12月7日</time></p>
       </div>
-      <div class="road-doc-layout">
-        <nav class="road-toc" aria-label="目次">
-          <h2>目次</h2>
-          <div>
-            <a href="#data">取り扱う情報と利用目的</a>
-            <a href="#providers">委託先と国外への移転</a>
-            <a href="#retention">保存期間と削除</a>
-            <a href="#choices">利用者の権利と設定</a>
-            <a href="#children">お子様の個人情報</a>
-            <a href="#safeguards">安全管理措置</a>
-            <a href="#contact">個人情報に関するお問い合わせ</a>
-            <a href="#changes">方針の変更</a>
-          </div>
-        </nav>
-        <article class="road-prose" aria-label="Roadmo プライバシーポリシー">
-          <p>Junhwan Oh（以下「開発者」）は、iOS アプリ Roadmo の提供にあたり、韓国の個人情報保護法その他の適用法令に従って個人情報を取り扱います。</p>
-          <p>アカウント登録やログインは不要です。開発者がアプリを通じて氏名、電話番号、メールアドレスを収集することはありません。車両データ、走行記録、位置履歴は端末に保存されます。iCloud 同期を使用すると、走行記録はご自身の iCloud にも保存されます。開発者はこれらの記録を受け取ったり、閲覧したりすることはできません。</p>
-          <p>自動走行記録、位置・経路の記録、モーション・高度変化の記録、iCloud 同期は初期設定でオンになっています。アプリの記録・データ設定でそれぞれオフにできます。</p>
-          <p>利用統計は同意した場合に限り収集し、位置情報、目的地、車両識別番号（VIN）は含みません。広告の表示、広告識別子の収集、他社のアプリやサイトをまたぐ追跡、個人情報の販売は行いません。Roadmo は Tesla, Inc. と提携しておらず、同社の承認を受けたアプリではありません。</p>
-          <h2 id="data">取り扱う情報と利用目的</h2>
-          <table class="road-table">
-            <thead>
-              <tr>
-                <th scope="col">情報</th>
-                <th scope="col">利用目的</th>
-                <th scope="col">保存先</th>
-                <th scope="col">端末外への送信</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td data-label="情報">車両データ・車両名・VIN</td>
-                <td data-label="利用目的">Bluetooth で速度、ギア、バッテリー・充電状態、走行距離、車両の位置、車両の状態、車両に設定した目的地を読み取り、ホーム、メーター、ウィジェットに表示し、走行を記録します。車両名と VIN はご自身で入力します。スタンバイウィジェット用の最新のバッテリー残量は iOS キーチェーンに保存します。</td>
-                <td data-label="保存先">端末</td>
-                <td data-label="端末外への送信">iCloud 同期がオンの場合、走行記録に含めてご自身の iCloud。</td>
-              </tr>
-              <tr>
-                <td data-label="情報">スマートフォンキー</td>
-                <td data-label="利用目的">車両へのキー登録と接続の認証に使用します。</td>
-                <td data-label="保存先">iOS キーチェーン</td>
-                <td data-label="端末外への送信">登録・認証用の情報は Bluetooth で車両とのみ交換します。秘密鍵はキーチェーン内に保持します。</td>
-              </tr>
-              <tr>
-                <td data-label="情報">現在地</td>
-                <td data-label="利用目的">経路案内と安全運転情報に使用します。経路記録がオン（初期設定）の場合、走行中の経路、速度、進行方向、高度、精度を記録し、案内中に通過した取締りカメラの制限速度と通過時の車速も記録します。位置情報を「常に」許可すると、画面消灯中や他のアプリの使用中も、進行中の案内と経路記録に位置情報を使用します。</td>
-                <td data-label="保存先">端末</td>
-                <td data-label="端末外への送信">案内・場所検索時は Kakao Mobility、iCloud 同期がオンの場合はご自身の iCloud。</td>
-              </tr>
-              <tr>
-                <td data-label="情報">自宅の位置</td>
-                <td data-label="利用目的">ドライビングレポートで自宅を設定した場合、自宅から離れた到着地点を判別するために使用します。</td>
-                <td data-label="保存先">端末</td>
-                <td data-label="端末外への送信">送信しません。</td>
-              </tr>
-              <tr>
-                <td data-label="情報">到着地点</td>
-                <td data-label="利用目的">ドライビングレポートに表示する到着地点付近の施設の種類を調べます。自宅を設定すると自宅から離れた到着地点を自動で照会し、設定前はご自身が選んだ到着地点だけを照会します。設定で無効にできます。</td>
-                <td data-label="保存先">端末</td>
-                <td data-label="端末外への送信">照会時に Apple マップ。照会結果は iCloud とバックアップに含めません。</td>
-              </tr>
-              <tr>
-                <td data-label="情報">モーション・高度</td>
-                <td data-label="利用目的">モーション・高度変化の記録がオン（初期設定）の場合、加速度、回転、対応端末の気圧計による高度変化を記録し、運転傾向の分析に使用します。</td>
-                <td data-label="保存先">端末</td>
-                <td data-label="端末外への送信">iCloud 同期がオンの場合はご自身の iCloud。</td>
-              </tr>
-              <tr>
-                <td data-label="情報">検索語・目的地</td>
-                <td data-label="利用目的">場所の検索、経路案内、最近の目的地、お気に入りに使用します。最近の目的地とお気に入りは iCloud に同期しません。</td>
-                <td data-label="保存先">端末</td>
-                <td data-label="端末外への送信">検索・案内時に Kakao Mobility。</td>
-              </tr>
-              <tr>
-                <td data-label="情報">走行記録</td>
-                <td data-label="利用目的">走行履歴と統計を表示します。</td>
-                <td data-label="保存先">端末</td>
-                <td data-label="端末外への送信">iCloud 同期がオンの場合はご自身の iCloud。バックアップファイル（走行データと車両名）を保存・共有した場合は、ご自身が選んだ保存先や相手。</td>
-              </tr>
-              <tr>
-                <td data-label="情報">ドライビングレポート</td>
-                <td data-label="利用目的">走行ごと・期間ごとのレポートを作成します。Apple Intelligence を利用できる場合は、端末上の Apple Foundation Models が強調する項目を選びます。モデルには座標、場所名、車両の識別情報を渡さず、端末外で実行されるモデルは使用しません。</td>
-                <td data-label="保存先">端末</td>
-                <td data-label="端末外への送信">iCloud とバックアップには含めません。ご自身で書き出した場合はその相手。</td>
-              </tr>
-              <tr>
-                <td data-label="情報">利用統計</td>
-                <td data-label="利用目的">同意すると、画面表示、ボタン識別子、完了した走行の時間・距離、アプリインスタンス ID、端末モデル、OS バージョン、おおよその国・地域を機能改善に使用します。</td>
-                <td data-label="保存先">Google Firebase</td>
-                <td data-label="端末外への送信">利用統計の共有がオンの場合に Google。</td>
-              </tr>
-              <tr>
-                <td data-label="情報">プッシュ通知トークン</td>
-                <td data-label="利用目的">通知を許可した場合、APNs・Firebase Cloud Messaging のトークンと Firebase インストール ID を通知の配信に使用します。</td>
-                <td data-label="保存先">Apple、Google Firebase</td>
-                <td data-label="端末外への送信">通知を許可した場合に Apple と Google。</td>
-              </tr>
-            </tbody>
-          </table>
-          <p>位置情報、Bluetooth、モーション、通知の権限は、それぞれの機能に応じて iOS で要求します。許可しない場合も、該当する機能以外は利用できます。Siri でトランク、フランク、充電ポートの操作を依頼すると、音声の認識は Apple が行い、アプリは依頼された操作だけを受け取ります。</p>
-          <h2 id="providers">委託先と国外への移転</h2>
-          <table class="road-table">
-            <thead>
-              <tr>
-                <th scope="col">提供先</th>
-                <th scope="col">目的と対象情報</th>
-                <th scope="col">移転先</th>
-                <th scope="col">時期と方法</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td data-label="提供先">Google LLC（Firebase Analytics、Cloud Messaging）</td>
-                <td data-label="目的と対象情報">利用統計の分析と通知配信に、利用統計、アプリインスタンス ID、通知トークン、Firebase インストール ID を使用します。</td>
-                <td data-label="移転先">米国など Google のデータセンター所在国</td>
-                <td data-label="時期と方法">利用統計への同意または通知の許可後、アプリ利用中にネットワークで送信します。</td>
-              </tr>
-              <tr>
-                <td data-label="提供先">Kakao Mobility（Kakao Navi SDK）</td>
-                <td data-label="目的と対象情報">案内、場所検索、交通情報に、現在地、出発地、目的地、経路、検索語を使用します。</td>
-                <td data-label="移転先">韓国</td>
-                <td data-label="時期と方法">案内・検索の利用時にネットワークで送信します（画面消灯中に続く案内を含みます）。</td>
-              </tr>
-              <tr>
-                <td data-label="提供先">Apple Inc.（iCloud、Apple マップ、Apple プッシュ通知サービス、Siri）</td>
-                <td data-label="目的と対象情報">記録の同期に走行記録、周辺施設の照会に到着地点、通知配信に端末トークン、音声コマンドの認識に Siri への依頼を使用します。</td>
-                <td data-label="移転先">米国など Apple のデータセンター所在国</td>
-                <td data-label="時期と方法">iCloud 同期は初期設定でオンです。その他は機能の利用時にネットワークで送信します。</td>
-              </tr>
-            </tbody>
-          </table>
-          <p>各社はそれぞれの方針に従って情報を取り扱います。移転を希望しない場合は、利用統計の共有、通知、iCloud 同期、周辺施設の照会をオフにし、経路案内・検索と Siri での車両操作の利用をお控えください。その場合、該当機能は利用できません。<a href="https://policies.google.com/privacy?hl=ja">Google のプライバシーポリシー</a>・<a href="https://firebase.google.com/support/privacy?hl=ja">Firebase のプライバシー</a>・<a href="https://www.kakaomobility.com/">Kakao Mobility</a>・<a href="https://www.apple.com/jp/legal/privacy/">Apple のプライバシーポリシー</a></p>
-          <h2 id="retention">保存期間と削除</h2>
-          <ul>
-            <li>端末内の記録は、アプリで削除するか、アプリを削除するまで保存します。</li>
-            <li>iCloud の走行記録は、アプリで記録を削除するか、iCloud 設定でアプリのデータを削除するまで保存します。アプリで削除すると、同期中の他の端末にも反映されます。</li>
-            <li>ドライビングレポートと自宅の位置は端末内にのみ保存します。走行を削除すると該当するレポートも整理され、自宅の設定を解除すると自宅の位置は削除されます。</li>
-            <li>保存したバックアップファイルと書き出したレポートは、保存先でご自身が削除するまで残ります。</li>
-            <li>利用統計は Google Analytics の保存期間（最長14か月）が終了した後に削除されます。</li>
-            <li>通知をオフにするかアプリを削除すると、通知トークンは使用されなくなり、Firebase の方針に従って削除されます。</li>
-          </ul>
-          <h2 id="choices">利用者の権利と設定</h2>
-          <ul>
-            <li>アプリの設定の「個人情報」で利用統計の共有をオフにすると、同意を撤回でき、以後の収集は停止します。通知はアプリのプッシュ通知設定または iOS の通知設定からオフにできます。</li>
-            <li>位置情報、Bluetooth、モーションの許可は iOS の Roadmo 設定で変更できます。</li>
-            <li>アプリの記録・データ設定で、自動走行記録、位置・経路の記録、モーション・高度変化の記録、iCloud 同期、到着地点付近の施設照会を個別にオフにし、自宅の設定を解除できます。保存済みの記録は、その走行を削除するまで残ります。</li>
-            <li>走行記録は走行の詳細画面で個別に、またはアプリの記録・データ設定ですべて削除できます。アプリを削除すると、端末内のアプリの記録も削除されます。スマートフォンキーなどの iOS キーチェーン項目はアプリ削除後も端末に残ることがあります。車両に登録したキーは車両の画面のキー一覧から削除してください。</li>
-            <li>開示、訂正、削除、利用停止は下記の連絡先へご請求ください。利用者を識別するアカウントがないため、Firebase の統計を特定の利用者と結び付けることは困難です。収集を停止するには利用統計の共有をオフにしてください。</li>
-          </ul>
-          <h2 id="children">お子様の個人情報</h2>
-          <p>Roadmo は14歳未満のお子様を対象としておらず、その個人情報を意図的に収集することはありません。</p>
-          <h2 id="safeguards">安全管理措置</h2>
-          <p>秘密鍵は iOS キーチェーンに保持し、端末内の記録は iOS のデータ保護機能で保護します。利用統計と Siri への依頼には座標、目的地名、VIN、暗号鍵を含めません。App Store と TestFlight で配信するアプリは診断ログを保存しません。各機能に必要な情報は、その機能がオンのとき、または使用したときにのみ取り扱います。</p>
-          <h2 id="contact">個人情報に関するお問い合わせ</h2>
-          <p>個人情報保護責任者は Junhwan Oh です。ご請求やお問い合わせは <!--email_off--><a href="mailto:mirolab.dev@gmail.com">mirolab.dev@gmail.com</a><!--/email_off--> までお送りください。韓国の相談窓口も利用できます。</p>
-          <ul>
-            <li>
-          <a href="https://privacy.kisa.or.kr/">個人情報侵害申告センター</a>（118）</li>
-            <li>
-          <a href="https://www.kopico.go.kr/">個人情報紛争調停委員会</a>（1833-6972）</li>
-            <li>
-          <a href="https://www.spo.go.kr/">大検察庁サイバー捜査部門</a>（1301）</li>
-            <li>
-          <a href="https://ecrm.police.go.kr/">警察庁サイバー捜査局</a>（182）</li>
-          </ul>
-          <h2 id="changes">方針の変更</h2>
-          <p>変更する場合は、施行の7日前までにこのページでお知らせします。利用者の権利に重大な影響を与える変更は、30日前までにお知らせします。</p>
-        </article>
-      </div>
+      <article class="road-prose" aria-label="Roadmo プライバシーポリシー">
+        <h2 id="data">端末に保存する情報</h2>
+        <p>Roadmo は会員登録なしで使えます。車両データと車両識別番号（VIN）は接続やメーター表示に、位置・経路・動き・高度のデータは経路案内や走行記録に使います。位置情報の許可を「常に」にすると、画面が消えても経路案内と記録が続きます。</p>
+        <p id="safeguards">スマートフォンキーの秘密鍵は iOS キーチェーンに保存します。走行の自動記録、経路の保存、動き・高度の記録、iCloud 同期は初期設定でオンです。走行記録は端末とご自身の iCloud に保存され、MiroLab からは閲覧できません。</p>
+        <h2 id="providers">外部サービスに送る情報</h2>
+        <ul>
+          <li>経路案内や場所の検索時は、現在地、出発地・目的地、経路、検索語を韓国の Kakao Mobility に送ります。</li>
+          <li>周辺施設の検索時は到着地点の座標を Apple マップに送ります。自宅を設定すると、自宅以外の到着地では自動で検索します。Siri で車を操作するときは Apple が音声リクエストを処理します。</li>
+          <li>利用統計の共有に同意した場合、Google Firebase は利用状況、走行時間・距離、アプリ識別子、端末情報、おおよその地域を最長14か月保存します。通知を許可した場合、Google と Apple はインストール識別子または通知トークンを処理します。両社は米国などデータセンターの所在国で情報を処理します。</li>
+        </ul>
+        <h2 id="retention">設定と削除</h2>
+        <p id="choices">走行記録は削除するまで保存されます。アプリの記録・データ設定で記録を削除したり、自動記録・同期・周辺施設の検索をオフにしたりできます。同期中の削除は他の端末にも反映されます。書き出したファイルは保存先で、登録したキーは車両のキー一覧でも削除してください。利用統計はアプリのプライバシー設定で、通知と位置情報の許可は iOS の設定で変更できます。</p>
+        <h2 id="contact">個人情報に関するお問い合わせ</h2>
+        <p>開示・訂正・削除・利用停止のご依頼は <!--email_off--><a href="mailto:mirolab.dev@gmail.com">mirolab.dev@gmail.com</a><!--/email_off--> までお送りください。MiroLab は返信のためにメールアドレスとお問い合わせ内容を使用します。</p>
+        <p id="children">Roadmo は14歳以上を対象としています。広告目的の追跡や個人情報の販売は行いません。</p>
+        <p id="changes">方針の変更は施行の7日前までに、利用者の権利に重大な影響を及ぼす変更は30日前までにこのページでお知らせします。</p>
+      </article>
     </main>
   </body>
 </html>
