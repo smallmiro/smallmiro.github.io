@@ -166,6 +166,7 @@ class Manual:
             groups.append(f'<section><h3>{label}</h3><p>{description}</p>{self.link_list("", routes)}</section>')
         return HOME.substitute(words, root=root, repo=REPO, markdown=MARKDOWN, library_md=LIBRARY_MD,
                                start_url=self.url("", "guide/getting-started/"), api_url=self.url("", "api/"),
+                               state_url=self.url("", "guide/vehicle-state/"), errors_url=self.url("", "guide/error-handling/"),
                                guide_groups="".join(groups), go_links=self.link_list("", GO))
 
     def api_index(self, body):
