@@ -31,6 +31,7 @@ GTM_URL = "https://www.googletagmanager.com/gtm.js?id=GTM-WCM6VPFN"
 # Upstream assumes it owns /. Use relative paths so the same artifact works
 # at /mcctl/, /www/mcctl/, and on the custom domain.
 HTML_ROOT_URL = re.compile(r"""(\b(?:href|src)\s*=\s*["'])/(?!/)""", re.IGNORECASE)
+VERSIONED_PACKAGE = re.compile(r"<code\b[^>]*>[^<]*@minecraft-docker/[\w-]+@\d[^<]*</code>")
 CSS_ROOT_URL = re.compile(r"""(\burl\(\s*["']?)/(?!/)""", re.IGNORECASE)
 
 
@@ -332,6 +333,8 @@ def build_site(output, base_url=PUBLIC_URL):
             content = site_layout.render_layout(content, "mcctl/", lang)
             if "compose_project_layout" in project_builder:
                 content = project_builder["compose_project_layout"](content)
+            # Cloudflare's email obfuscator mistakes versioned npm packages for email addresses.
+            content = VERSIONED_PACKAGE.sub(r"<!--email_off-->\g<0><!--/email_off-->", content)
         page.write_text(content, encoding="utf-8")
 
     site_layout.export_mcctl_layout(output / "assets" / "mcctl-layout.json", base_url)

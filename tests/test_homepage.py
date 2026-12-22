@@ -521,6 +521,11 @@ class HomepageTests(unittest.TestCase):
         languages = {"en": "", "ko": "ko/", "ja": "ja/"}
         for lang, path in languages.items():
             page = (self.site / "mcctl" / path / "index.html").read_text(encoding="utf-8")
+            protected = re.findall(r"<!--email_off-->(.*?)<!--/email_off-->", page, re.S)
+            self.assertTrue(any("@minecraft-docker/mcctl-wsl@" in code for code in protected))
+            unprotected = re.sub(r"<!--email_off-->.*?<!--/email_off-->", "", page, flags=re.S)
+            visible = re.sub(r"<[^>]+>", "", unprotected)
+            self.assertIsNone(re.search(r"@minecraft-docker/[\w-]+@\d", visible))
             parser = HomepageParser()
             parser.feed(page)
             elements = dict(parser.elements)
