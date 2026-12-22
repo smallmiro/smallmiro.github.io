@@ -10,10 +10,14 @@
 
 ## Minecraft Server Manager (mcctl)
 
+mcctl is an open-source (Apache-2.0) CLI and web console for running multiple Minecraft Java Edition servers behind one port. Servers start when a player connects and stop when idle. Docker Compose on one Linux or macOS host is the default. Windows 11 is supported through a WSL 2 preview, and mcctl 3.6.0 or later can run on an existing k3s or MicroK8s cluster.
+
 - [English overview](https://www.mirolab.dev/mcctl/): Features, getting started and frequently asked questions.
 - [한국어 소개](https://www.mirolab.dev/mcctl/ko/): mcctl 기능, 시작 방법, 자주 묻는 질문입니다.
 - [日本語の紹介](https://www.mirolab.dev/mcctl/ja/): mcctl の機能、導入方法、よくある質問を紹介します。
 - [mcctl project guide](https://www.mirolab.dev/mcctl/llms.txt): Installation, supported platforms and project documentation, maintained in the upstream repository.
+- [Kubernetes (k3s) guide](https://minecraft-server-manager.readthedocs.io/en/latest/usage/server-management/#kubernetes-k3s): Set up a k3s cluster and connect mcctl 3.6.0 or later.
+- [Windows 11 setup](https://minecraft-server-manager.readthedocs.io/en/latest/getting-started/windows/): WSL 2 preview, LAN access and startup before sign-in.
 - [Source and releases](https://github.com/smallmiro/minecraft-server-manager): Source code, release notes and issue tracker.
 
 ## Codex Discussion MCP
