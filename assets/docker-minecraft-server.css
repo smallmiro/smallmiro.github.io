@@ -1,0 +1,24 @@
+.dk-page { max-width: 860px; }
+.dk-page h1 { font-size: clamp(2.2rem, 5.4vw, 3.5rem); line-height: 1.1; letter-spacing: -.035em; }
+.dk-page:lang(ko) :is(h1, h2), .dk-page:lang(ja) :is(h1, h2) { letter-spacing: normal; }
+.dk-page p, .dk-page li { color: #bac4cb; line-height: 1.7; }
+.dk-page p { margin-top: 16px; }
+.dk-page .dk-lead { margin-top: 24px; color: var(--ml-cloud); font-size: 1.125rem; }
+.dk-page .dk-date { font-size: .875rem; color: var(--text-subtle); }
+.dk-page section { margin-top: clamp(44px, 6vw, 68px); }
+.dk-page h3 { margin-top: 28px; font-size: 1.125rem; line-height: 1.4; }
+.dk-page h3 + p { margin-top: 6px; }
+.dk-page :is(p, li, td) a:not([class]) { color: var(--ml-mint); text-underline-offset: .2em; }
+.dk-page code { font: .875em/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+.dk-page :is(p, td) code { color: var(--ml-cloud); }
+.dk-page pre { margin: 16px 0 0; padding: 18px 20px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--ml-slate); }
+.dk-page pre code { overflow-wrap: normal; }
+.dk-table { margin-top: 16px; overflow-x: auto; }
+.dk-table table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: .9375rem; }
+.dk-table :is(th, td) { padding: 11px 14px 11px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.dk-table td { color: #bac4cb; }
+.dk-page .ml-actions { margin-top: 24px; }
+.dk-page .ml-return { margin-top: 40px; }
+.dk-nav .nav { color: #bac4cb; }
+.dk-nav .wrap { display: flex; align-items: center; }
+.dk-nav .brand { font-weight: 700; }

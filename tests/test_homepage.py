@@ -167,7 +167,7 @@ class HomepageTests(unittest.TestCase):
         languages = {"en": "", "ko": "ko/", "ja": "ja/"}
         labels = {"en": "Projects", "ko": "프로젝트", "ja": "プロジェクト"}
         base = "https://smallmiro.github.io/www/"
-        for section in ("", "roadmo/", "roadmo/support/", "roadmo/privacy/", "mcctl/", "codex-discussion-mcp/",
+        for section in ("", "roadmo/", "roadmo/support/", "roadmo/privacy/", "mcctl/", "codex-discussion-mcp/", "docker-minecraft-server/",
                         "tesla-ble-kmp/", "tesla-ble-kmp/guide/getting-started/", "tesla-ble-kmp/api/"):
             for lang, path in languages.items():
                 with self.subTest(section=section, lang=lang):
@@ -343,7 +343,7 @@ class HomepageTests(unittest.TestCase):
         container = "https://www.googletagmanager.com/gtm.js?id=GTM-WCM6VPFN"
         upstream = (SOURCE / "website/index.html").read_text(encoding="utf-8").split("</head>", 1)[0]
         project_tags = re.findall(r"gtag\('config', '[^']+'\)", upstream)
-        for prefix in ("", "mcctl/", "roadmo/", "roadmo/support/", "roadmo/privacy/", "codex-discussion-mcp/"):
+        for prefix in ("", "mcctl/", "roadmo/", "roadmo/support/", "roadmo/privacy/", "codex-discussion-mcp/", "docker-minecraft-server/"):
             for language in ("", "ko/", "ja/"):
                 with self.subTest(prefix=prefix, language=language):
                     page = (self.site / prefix / language / "index.html").read_text(encoding="utf-8")
@@ -391,6 +391,26 @@ class HomepageTests(unittest.TestCase):
                     self.assertIn(f"({url}#contact)", guide)
                 for fragment in re.findall(re.escape(url) + r"#([\w-]+)\)", guide):
                     self.assertIn(f'id="{fragment}"', page)
+
+    def test_docker_guide_is_consistent_and_discoverable(self):
+        base = "https://www.mirolab.dev/"
+        guide = (self.site / "llms.txt").read_text()
+        examples = set()
+        for path in ("", "ko/", "ja/"):
+            url = base + "docker-minecraft-server/" + path
+            page = (self.site / "docker-minecraft-server" / path / "index.html").read_text()
+            graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)[1])
+            article, = [n for n in graph["@graph"] if n["@type"] == "TechArticle"]
+            self.assertEqual(article["url"], url)
+            self.assertIn(f"[{article['headline']}]({url}): {article['description']}", guide)
+            self.assertIn(f'rel="describedby" type="text/plain" href="{base}llms.txt"', page)
+            examples.add(tuple(re.findall(r"<pre.*?</pre>", page, re.S)))
+            for source in ("", "mcctl/"):
+                footer = (self.site / source / path / "index.html").read_text().split('<footer class="ml-footer">')[1]
+                links = HomepageParser()
+                links.feed(footer)
+                self.assertIn(url, [urljoin(base + source + path, x.get("href", "")) for _, x in links.elements])
+        self.assertEqual(len(examples), 1)
 
     def test_discussion_entity_and_localized_topic_index(self):
         base = "https://www.mirolab.dev/codex-discussion-mcp/"
