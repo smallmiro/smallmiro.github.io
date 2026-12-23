@@ -24,7 +24,7 @@ SOURCE = ROOT / "_sources" / "minecraft-server-manager"
 PUBLIC_URL = "https://www.mirolab.dev/"
 MCCTL_URL = "https://mcctl.mirolab.dev/"
 HOME_PATHS = site_layout.HOME_PATHS
-LOCAL_SECTIONS = ("", *site_layout.ROADMO_SECTIONS, site_layout.DISCUSSION_SECTION, *tesla_manual.SECTIONS)
+LOCAL_SECTIONS = ("", *site_layout.ROADMO_SECTIONS, site_layout.DISCUSSION_SECTION, site_layout.DOCKER_SECTION, *tesla_manual.SECTIONS)
 DISCUSSION_REPO = site_layout.GITHUB + "codex-discussion-mcp"
 LOCALES = {"en": "en_US", "ko": "ko_KR", "ja": "ja_JP"}
 GTM_URL = "https://www.googletagmanager.com/gtm.js?id=GTM-WCM6VPFN"
@@ -114,6 +114,7 @@ def build_local_page(section, lang, base_url, manual=None):
     section_url = base_url + section
     is_roadmo = section in site_layout.ROADMO_SECTIONS
     is_discussion = section == site_layout.DISCUSSION_SECTION
+    is_docker = section == site_layout.DOCKER_SECTION
     page_url = section_url + HOME_PATHS[lang]
     metadata = [f'<link rel="canonical" href="{page_url}">']
     for language, path in {**HOME_PATHS, "x-default": HOME_PATHS["en"]}.items():
@@ -128,7 +129,7 @@ def build_local_page(section, lang, base_url, manual=None):
     elif is_roadmo:
         image, alt, width, height = "assets/roadmo/trip-report.webp", "Roadmo", 1600, 900
     for prop, value in {
-        "og:type": "article" if manual and route else "website", "og:site_name": "MiroLab", "og:url": page_url,
+        "og:type": "article" if manual and route or is_docker else "website", "og:site_name": "MiroLab", "og:url": page_url,
         "og:locale": LOCALES[lang], "og:title": head.title, "og:description": head.description,
         "og:image": base_url + image, "og:image:alt": alt,
         "og:image:width": str(width), "og:image:height": str(height),
@@ -161,6 +162,15 @@ def build_local_page(section, lang, base_url, manual=None):
                                     "description": head.description, "publisher": {"@id": publisher["@id"]}})
     if manual and route:
         graph["@graph"].append(manual.chapter_schema(route, base_url + tesla_manual.SECTION, webpage))
+    if is_docker:
+        article_id = page_url + "#article"
+        webpage["mainEntity"] = {"@id": article_id}
+        graph["@graph"].append({"@type": "TechArticle", "@id": article_id, "url": page_url,
+                                "headline": head.title.removesuffix(" | MiroLab"), "description": head.description,
+                                "inLanguage": lang, "image": base_url + image,
+                                "dateModified": re.search(r'<time datetime="([\d-]+)"', source)[1],
+                                "mentions": {"@id": base_url + "mcctl/#software"},
+                                "author": {"@id": publisher["@id"]}, "publisher": {"@id": publisher["@id"]}})
     if is_discussion or section == tesla_manual.SECTION:
         repo = DISCUSSION_REPO if is_discussion else tesla_manual.REPO
         code_id = section_url + "#software"
@@ -236,6 +246,8 @@ def project_guide(section):
         return "roadmo/"
     if section.startswith(tesla_manual.SECTION):
         return tesla_manual.SECTION
+    if section == site_layout.DOCKER_SECTION:
+        return ""
     return section
 
 

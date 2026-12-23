@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Docker Compose 파일 하나로 마인크래프트 자바 서버를 만드는 방법입니다. 여러 서버를 포트 하나로 묶고 CLI와 웹 콘솔로 관리하는 방법까지 안내합니다.">
+    <title>Docker 마인크래프트 서버 만들기: Compose 설정과 여러 서버 관리 | MiroLab</title>
+    <link rel="icon" sizes="16x16 32x32 48x48" href="../../favicon.ico">
+    <link rel="stylesheet" href="../../assets/site.css?v=open-path-3">
+    <link rel="stylesheet" href="../../assets/docker-minecraft-server.css">
+  </head>
+  <body>
+    <main class="ml-content dk-page">
+      <h1>Docker 마인크래프트 서버 만들기</h1>
+      <p class="dk-lead">Docker로 마인크래프트 서버를 열려면 <code>itzg/minecraft-server</code> 이미지를 <code>EULA=TRUE</code>로 실행하고, 25565 포트를 공개하고, <code>/data</code>에 폴더를 연결하면 됩니다. Docker Compose를 쓰면 이 설정을 파일 하나로 관리할 수 있습니다.</p>
+      <p>서버가 여러 개라면 앞단에 <code>itzg/mc-router</code>를 두어 포트 하나를 함께 쓰게 합니다. MiroLab의 오픈소스 관리 도구 mcctl은 두 이미지를 대신 설정하고 CLI와 웹 콘솔을 제공합니다.</p>
+      <p class="dk-date">업데이트 <time datetime="2026-12-23">2026-12-23</time></p>
+      <section id="compose">
+        <h2>Docker Compose로 서버 한 대 실행하기</h2>
+        <p>Docker Engine 또는 Docker Desktop과 Compose가 필요합니다. 빈 폴더에 아래 내용을 <code>compose.yaml</code>로 저장하세요. <code>EULA</code>를 <code>TRUE</code>로 설정하면 <a href="https://www.minecraft.net/ko-kr/eula">마인크래프트 EULA</a>에 동의하는 것입니다.</p>
+        <pre tabindex="0"><code>services:
+  mc:
+    image: itzg/minecraft-server
+    ports:
+      - "25565:25565"
+    environment:
+      EULA: "TRUE"
+      TYPE: PAPER
+      MEMORY: 4G
+    volumes:
+      - ./data:/data
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+    stop_grace_period: 90s</code></pre>
+        <p><code>docker compose up -d</code>를 실행하고 로그에 <code>Done</code>이 나올 때까지 기다립니다. 같은 네트워크의 플레이어는 Docker를 실행하는 PC의 IP 주소와 25565 포트로 접속합니다. 월드, 설정, 플러그인은 <code>./data</code>에 저장되므로 컨테이너를 삭제해도 남습니다.</p>
+        <h3>자주 쓰는 명령</h3>
+        <div class="dk-table" tabindex="0"><table>
+          <thead><tr><th scope="col">명령</th><th scope="col">하는 일</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>docker compose up -d</code></th><td>서버를 만들고 시작하거나 바뀐 파일을 적용합니다</td></tr>
+            <tr><th scope="row"><code>docker compose logs -f mc</code></th><td>서버 로그를 계속 봅니다</td></tr>
+            <tr><th scope="row"><code>docker compose exec mc rcon-cli</code></th><td>서버 콘솔(RCON)을 엽니다</td></tr>
+            <tr><th scope="row"><code>docker compose stop</code></th><td>월드를 저장하고 서버를 멈춥니다</td></tr>
+            <tr><th scope="row"><code>docker compose pull &amp;&amp; docker compose up -d</code></th><td>이미지를 업데이트합니다. 먼저 <code>./data</code>를 백업하세요</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+      <section id="multiple-servers">
+        <h2>포트 하나로 여러 서버 운영하기</h2>
+        <p>mc-router는 플레이어가 입력한 호스트 이름을 보고 알맞은 컨테이너로 연결합니다. <code>192.168.1.100</code>을 Docker 호스트의 IP 주소로 바꾸세요. nip.io 이름은 그 안에 적힌 IP 주소로 연결되므로 DNS를 따로 준비하지 않아도 됩니다.</p>
+        <pre tabindex="0"><code>services:
+  router:
+    image: itzg/mc-router
+    ports:
+      - "25565:25565"
+    environment:
+      IN_DOCKER: "true"
+      AUTO_SCALE_UP: "true"
+      AUTO_SCALE_DOWN: "true"
+      AUTO_SCALE_DOWN_AFTER: 10m
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    group_add:
+      - "${DOCKER_GID:-0}"
+
+  survival:
+    image: itzg/minecraft-server
+    environment:
+      EULA: "TRUE"
+      TYPE: PAPER
+      MEMORY: 4G
+    volumes:
+      - ./survival:/data
+    stop_grace_period: 90s
+    labels:
+      mc-router.host: survival.192.168.1.100.nip.io
+
+  creative:
+    image: itzg/minecraft-server
+    environment:
+      EULA: "TRUE"
+      MEMORY: 2G
+    volumes:
+      - ./creative:/data
+    stop_grace_period: 90s
+    labels:
+      mc-router.host: creative.192.168.1.100.nip.io</code></pre>
+        <p>플레이어가 접속하면 서버가 켜지고, 아무도 없는 상태로 10분이 지나면 꺼집니다. IP 주소만으로는 라우터가 서버를 구분할 수 없으므로 반드시 호스트 이름으로 접속해야 합니다.</p>
+        <p>mc-router는 root가 아닌 사용자로 실행됩니다. Linux에서 로그에 Docker 소켓 <code>permission denied</code>가 나오면 소켓의 그룹 ID를 지정하고 다시 시작하세요.</p>
+        <pre tabindex="0"><code>export DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)
+docker compose up -d</code></pre>
+        <p>Docker 소켓에 접근할 수 있는 라우터는 그 호스트의 Docker를 폭넓게 제어할 수 있습니다. 직접 관리하는 장비에서만 사용하세요.</p>
+      </section>
+      <section id="mcctl">
+        <h2>mcctl로 Docker 마인크래프트 서버 관리하기</h2>
+        <p>모드, 백업, 서버가 늘어나면 Compose 파일을 직접 고치는 일이 번거로워집니다. <a href="../../mcctl/ko/">mcctl</a>은 마인크래프트 자바 서버를 직접 호스팅하고 관리하는 Docker Compose 기반 무료 오픈소스(Apache-2.0) 도구입니다. 위와 같은 itzg 이미지 두 개를 사용합니다. Node.js 18 이상, Docker Engine 24 이상, Compose 2.20 이상을 갖춘 Linux나 macOS에서 실행하세요.</p>
+        <pre tabindex="0"><code>npm install -g @minecraft-docker/mcctl
+mcctl init
+mcctl router start
+mcctl create survival -t PAPER
+mcctl status</code></pre>
+        <p><code>mcctl status</code>에 플레이어에게 알려 줄 주소가 나옵니다. Windows 11에서는 WSL 2 프리뷰 설치기를 쓸 수 있습니다.</p>
+        <div class="dk-table" tabindex="0"><table>
+          <thead><tr><th scope="col">할 일</th><th scope="col">Compose 직접 관리</th><th scope="col">mcctl 사용</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">서버 추가</th><td>서비스, 볼륨, 호스트 이름 라벨을 추가</td><td><code>mcctl create</code> 또는 웹 콘솔</td></tr>
+            <tr><th scope="row">25565 포트 공유</th><td>mc-router를 직접 설정</td><td>자동으로 구성</td></tr>
+            <tr><th scope="row">접속하면 시작, 비면 중지</th><td>자동 시작·중지 옵션을 설정</td><td>기본으로 켜짐(10분 뒤 중지)</td></tr>
+            <tr><th scope="row">모드와 모드팩</th><td>환경 변수로 지정</td><td>Modrinth, CurseForge, Spiget에서 검색해 설치</td></tr>
+            <tr><th scope="row">월드 백업</th><td>스크립트나 백업 컨테이너를 별도로 준비</td><td>비공개 GitHub 저장소에 예약 백업</td></tr>
+            <tr><th scope="row">외부 친구 접속</th><td>포트 포워딩, VPN 또는 터널</td><td>playit.gg 또는 자체 지원하는 Tailscale(프리뷰)</td></tr>
+            <tr><th scope="row">장비 여러 대</th><td>매니페스트를 직접 작성</td><td>k3s·MicroK8s, 대규모는 Kubernetes(3.6.0 이상)</td></tr>
+          </tbody>
+        </table></div>
+        <p>설정을 거의 바꾸지 않는 서버 한 대라면 Compose를 직접 관리해도 충분합니다. mcctl의 Kubernetes 실증은 k3s와 MicroK8s에서 마쳤습니다.</p>
+        <div class="ml-actions"><a class="ml-primary" href="../../mcctl/ko/">mcctl 살펴보기 <span aria-hidden="true">→</span></a><a href="https://minecraft-server-manager.readthedocs.io/en/latest/ko/getting-started/installation/">설치 가이드 <span aria-hidden="true">↗</span></a><a href="https://minecraft-server-manager.readthedocs.io/en/latest/ko/usage/kubernetes/">Kubernetes 가이드 <span aria-hidden="true">↗</span></a></div>
+      </section>
+      <section id="faq">
+        <h2>Docker 마인크래프트 서버 자주 묻는 질문</h2>
+        <h3>마인크래프트 서버에는 어떤 Docker 이미지를 쓰나요?</h3>
+        <p>자바 에디션에는 커뮤니티에서 널리 쓰는 <code>itzg/minecraft-server</code>를 사용합니다. <code>TYPE</code>으로 고른 Paper, Fabric, Forge, NeoForge 등의 서버를 내려받아 실행합니다. Mojang 공식 이미지는 아닙니다.</p>
+        <h3>Docker 마인크래프트 서버에는 메모리가 얼마나 필요한가요?</h3>
+        <p><code>MEMORY</code>를 지정하지 않으면 이미지는 Java 힙을 1GB로 설정합니다. 이 가이드의 Paper 예시는 mcctl 기본값과 같은 4GB입니다. 모드팩은 더 필요하며 mcctl은 6GB로 시작합니다. Java 자체와 호스트가 쓸 메모리도 남겨 두세요.</p>
+        <h3>마인크래프트와 Java 버전은 어떻게 고르나요?</h3>
+        <p><code>VERSION: "1.21.11"</code>처럼 <code>VERSION</code>을 지정하면 업데이트할 때 월드가 새 버전으로 넘어가는 것을 막을 수 있습니다. 이미지 태그는 그 버전에 필요한 Java에 맞춥니다. 마인크래프트 1.21은 <code>itzg/minecraft-server:java21</code>에서 실행하고, 최신 버전은 Java 25를 사용합니다.</p>
+        <h3>월드는 어디에 저장되나요?</h3>
+        <p>컨테이너 안의 <code>/data</code>에 저장됩니다. 위 예시에서는 호스트의 <code>./data</code>, <code>./survival</code>, <code>./creative</code> 폴더입니다. 폴더를 복사해 백업할 때는 서버를 먼저 멈추세요.</p>
+        <h3>집 밖의 친구는 어떻게 접속하나요?</h3>
+        <p>공유기에서 TCP 25565 포트를 포워딩하거나, 포트 포워딩이 필요 없는 playit.gg 터널을 사용합니다. 비공개로 쓰려면 Tailscale 같은 VPN이 알맞습니다. mcctl은 playit.gg와 Tailscale 사이드카(프리뷰)를 모두 설정할 수 있습니다.</p>
+        <h3>베드락 에디션도 되나요?</h3>
+        <p>아니요. 이 가이드와 mcctl은 자바 에디션용입니다. 베드락 클라이언트에는 별도의 <code>itzg/minecraft-bedrock-server</code> 이미지를 사용하세요.</p>
+      </section>
+      <section id="sources">
+        <h2>참고 자료</h2>
+        <ul>
+          <li><a href="https://docker-minecraft-server.readthedocs.io/">itzg/docker-minecraft-server 문서</a></li>
+          <li><a href="https://github.com/itzg/mc-router#readme">mc-router 문서</a></li>
+          <li><a href="https://minecraft-server-manager.readthedocs.io/en/latest/ko/">mcctl 문서</a></li>
+        </ul>
+      </section>
+      <a class="ml-return" href="../../ko/#projects">← 전체 프로젝트</a>
+    </main>
+  </body>
+</html>

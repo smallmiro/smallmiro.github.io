@@ -12,6 +12,9 @@
 
 mcctl is an open-source (Apache-2.0) tool for self-hosting Minecraft Java Edition servers. It is built on Docker Compose and managed with a CLI or a web console. From mcctl 3.6.0, small and medium deployments can run on k3s or MicroK8s, and large ones on a Kubernetes (K8s) cluster. Tailscale support is built in (preview). Windows 11 is supported through a WSL 2 preview.
 
+- [Docker Minecraft Server: Compose Setup and Multi-Server Guide](https://www.mirolab.dev/docker-minecraft-server/): Run a Minecraft Java server in Docker with a short Compose file. Then put several servers behind one port and manage them from a CLI or web console.
+- [Docker 마인크래프트 서버 만들기: Compose 설정과 여러 서버 관리](https://www.mirolab.dev/docker-minecraft-server/ko/): Docker Compose 파일 하나로 마인크래프트 자바 서버를 만드는 방법입니다. 여러 서버를 포트 하나로 묶고 CLI와 웹 콘솔로 관리하는 방법까지 안내합니다.
+- [Docker で Minecraft サーバーを立てる: Compose 設定と複数サーバー管理](https://www.mirolab.dev/docker-minecraft-server/ja/): Docker Compose のファイルひとつで Minecraft Java 版サーバーを立てる手順です。複数のサーバーをひとつのポートにまとめ、CLI や Web コンソールで管理する方法も紹介します。
 - [English overview](https://www.mirolab.dev/mcctl/): Features, getting started and frequently asked questions.
 - [한국어 소개](https://www.mirolab.dev/mcctl/ko/): mcctl 기능, 시작 방법, 자주 묻는 질문입니다.
 - [日本語の紹介](https://www.mirolab.dev/mcctl/ja/): mcctl の機能、導入方法、よくある質問を紹介します。

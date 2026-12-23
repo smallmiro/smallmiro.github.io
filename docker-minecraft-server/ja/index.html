@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Docker Compose のファイルひとつで Minecraft Java 版サーバーを立てる手順です。複数のサーバーをひとつのポートにまとめ、CLI や Web コンソールで管理する方法も紹介します。">
+    <title>Docker で Minecraft サーバーを立てる: Compose 設定と複数サーバー管理 | MiroLab</title>
+    <link rel="icon" sizes="16x16 32x32 48x48" href="../../favicon.ico">
+    <link rel="stylesheet" href="../../assets/site.css?v=open-path-3">
+    <link rel="stylesheet" href="../../assets/docker-minecraft-server.css">
+  </head>
+  <body>
+    <main class="ml-content dk-page">
+      <h1>Docker で Minecraft サーバーを立てる</h1>
+      <p class="dk-lead">Docker で Minecraft サーバーを立てるには、<code>itzg/minecraft-server</code> イメージを <code>EULA=TRUE</code> で起動し、ポート 25565 を公開して、<code>/data</code> にフォルダーをマウントします。Docker Compose を使えば、この設定をひとつのファイルで管理できます。</p>
+      <p>サーバーが複数ある場合は、手前に <code>itzg/mc-router</code> を置いてひとつのポートを共有します。MiroLab のオープンソース管理ツール mcctl は両方のイメージを設定し、CLI と Web コンソールも提供します。</p>
+      <p class="dk-date">更新日 <time datetime="2026-12-23">2026-12-23</time></p>
+      <section id="compose">
+        <h2>Docker Compose で 1 台のサーバーを動かす</h2>
+        <p>Docker Engine または Docker Desktop と Compose が必要です。空のフォルダーに次の内容を <code>compose.yaml</code> として保存します。<code>EULA</code> を <code>TRUE</code> にすると、<a href="https://www.minecraft.net/ja-jp/eula">Minecraft の EULA</a> に同意したことになります。</p>
+        <pre tabindex="0"><code>services:
+  mc:
+    image: itzg/minecraft-server
+    ports:
+      - "25565:25565"
+    environment:
+      EULA: "TRUE"
+      TYPE: PAPER
+      MEMORY: 4G
+    volumes:
+      - ./data:/data
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+    stop_grace_period: 90s</code></pre>
+        <p><code>docker compose up -d</code> を実行し、ログに <code>Done</code> と表示されるまで待ちます。同じネットワークのプレイヤーは、Docker ホストの IP アドレスとポート 25565 で接続します。ワールド、設定、プラグインは <code>./data</code> に保存されるため、コンテナを削除しても残ります。</p>
+        <h3>よく使うコマンド</h3>
+        <div class="dk-table" tabindex="0"><table>
+          <thead><tr><th scope="col">コマンド</th><th scope="col">内容</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>docker compose up -d</code></th><td>サーバーを作成して起動、または変更したファイルを適用</td></tr>
+            <tr><th scope="row"><code>docker compose logs -f mc</code></th><td>サーバーのログを表示し続ける</td></tr>
+            <tr><th scope="row"><code>docker compose exec mc rcon-cli</code></th><td>サーバーコンソール (RCON) を開く</td></tr>
+            <tr><th scope="row"><code>docker compose stop</code></th><td>ワールドを保存してサーバーを停止</td></tr>
+            <tr><th scope="row"><code>docker compose pull &amp;&amp; docker compose up -d</code></th><td>イメージを更新。先に <code>./data</code> をバックアップしてください</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+      <section id="multiple-servers">
+        <h2>ひとつのポートで複数のサーバーを動かす</h2>
+        <p>mc-router はプレイヤーが入力したホスト名を見て、対応するコンテナへ接続を振り分けます。<code>192.168.1.100</code> を Docker ホストの IP アドレスに置き換えてください。nip.io の名前は中に書かれた IP アドレスに解決されるため、DNS を用意する必要はありません。</p>
+        <pre tabindex="0"><code>services:
+  router:
+    image: itzg/mc-router
+    ports:
+      - "25565:25565"
+    environment:
+      IN_DOCKER: "true"
+      AUTO_SCALE_UP: "true"
+      AUTO_SCALE_DOWN: "true"
+      AUTO_SCALE_DOWN_AFTER: 10m
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    group_add:
+      - "${DOCKER_GID:-0}"
+
+  survival:
+    image: itzg/minecraft-server
+    environment:
+      EULA: "TRUE"
+      TYPE: PAPER
+      MEMORY: 4G
+    volumes:
+      - ./survival:/data
+    stop_grace_period: 90s
+    labels:
+      mc-router.host: survival.192.168.1.100.nip.io
+
+  creative:
+    image: itzg/minecraft-server
+    environment:
+      EULA: "TRUE"
+      MEMORY: 2G
+    volumes:
+      - ./creative:/data
+    stop_grace_period: 90s
+    labels:
+      mc-router.host: creative.192.168.1.100.nip.io</code></pre>
+        <p>プレイヤーが接続するとサーバーが起動し、誰もいない状態が 10 分続くと停止します。IP アドレスだけではルーターがサーバーを区別できないため、必ずホスト名で接続してください。</p>
+        <p>mc-router は root 以外のユーザーで動作します。Linux でログに Docker ソケットの <code>permission denied</code> が出た場合は、ソケットのグループ ID を指定して起動し直します。</p>
+        <pre tabindex="0"><code>export DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)
+docker compose up -d</code></pre>
+        <p>Docker ソケットにアクセスできるルーターは、そのホストの Docker を広く操作できます。自分で管理しているマシンでのみ使用してください。</p>
+      </section>
+      <section id="mcctl">
+        <h2>mcctl で Docker の Minecraft サーバーを管理する</h2>
+        <p>Mod やバックアップ、サーバーが増えると、Compose ファイルを手作業で編集するのは手間がかかります。<a href="../../mcctl/ja/">mcctl</a> は、Minecraft Java 版サーバーをセルフホストして管理するための、Docker Compose ベースの無料オープンソース (Apache-2.0) ツールです。上と同じ 2 つの itzg イメージを使います。Node.js 18 以上、Docker Engine 24 以上、Compose 2.20 以上を備えた Linux または macOS で実行します。</p>
+        <pre tabindex="0"><code>npm install -g @minecraft-docker/mcctl
+mcctl init
+mcctl router start
+mcctl create survival -t PAPER
+mcctl status</code></pre>
+        <p><code>mcctl status</code> に、プレイヤーへ伝えるアドレスが表示されます。Windows 11 では WSL 2 プレビュー版のインストーラーを利用できます。</p>
+        <div class="dk-table" tabindex="0"><table>
+          <thead><tr><th scope="col">作業</th><th scope="col">Compose を手動で管理</th><th scope="col">mcctl を使用</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">サーバーの追加</th><td>サービス、ボリューム、ホスト名ラベルを追加</td><td><code>mcctl create</code> または Web コンソール</td></tr>
+            <tr><th scope="row">ポート 25565 の共有</th><td>mc-router を自分で設定</td><td>自動で構成</td></tr>
+            <tr><th scope="row">接続で起動、無人で停止</th><td>自動スケールのオプションを設定</td><td>標準で有効 (10 分後に停止)</td></tr>
+            <tr><th scope="row">Mod とモッドパック</th><td>環境変数で指定</td><td>Modrinth、CurseForge、Spiget から検索して導入</td></tr>
+            <tr><th scope="row">ワールドのバックアップ</th><td>スクリプトやコンテナを別途用意</td><td>非公開の GitHub リポジトリへ定期バックアップ</td></tr>
+            <tr><th scope="row">外部の友だちの接続</th><td>ポート開放、VPN、トンネル</td><td>playit.gg、または標準対応の Tailscale (プレビュー)</td></tr>
+            <tr><th scope="row">複数のマシン</th><td>マニフェストを自分で作成</td><td>k3s・MicroK8s、大規模は Kubernetes (3.6.0 以降)</td></tr>
+          </tbody>
+        </table></div>
+        <p>設定をほとんど変えない 1 台だけのサーバーなら、Compose の手動管理で十分です。mcctl の Kubernetes 対応は k3s と MicroK8s で実地テストしました。</p>
+        <div class="ml-actions"><a class="ml-primary" href="../../mcctl/ja/">mcctl を見る <span aria-hidden="true">→</span></a><a href="https://minecraft-server-manager.readthedocs.io/en/latest/ja/getting-started/installation/">インストールガイド <span aria-hidden="true">↗</span></a><a href="https://minecraft-server-manager.readthedocs.io/en/latest/ja/usage/kubernetes/">Kubernetes ガイド <span aria-hidden="true">↗</span></a></div>
+      </section>
+      <section id="faq">
+        <h2>Docker の Minecraft サーバーに関するよくある質問</h2>
+        <h3>Minecraft サーバーにはどの Docker イメージを使いますか?</h3>
+        <p>Java 版では、コミュニティで広く使われている <code>itzg/minecraft-server</code> を使います。<code>TYPE</code> で選んだ Paper、Fabric、Forge、NeoForge などのサーバーをダウンロードして起動します。Mojang の公式イメージではありません。</p>
+        <h3>Docker の Minecraft サーバーにはどれくらいのメモリが必要ですか?</h3>
+        <p><code>MEMORY</code> を指定しない場合、イメージは Java ヒープを 1 GB に設定します。このガイドの Paper の例は、mcctl の初期値と同じ 4 GB です。モッドパックではさらに必要で、mcctl は 6 GB から始めます。Java 自体とホストが使うメモリも残してください。</p>
+        <h3>Minecraft と Java のバージョンはどう選びますか?</h3>
+        <p><code>VERSION: "1.21.11"</code> のように <code>VERSION</code> を指定すると、更新時にワールドが新しいバージョンへ移行するのを防げます。イメージのタグは、そのバージョンに必要な Java に合わせます。Minecraft 1.21 は <code>itzg/minecraft-server:java21</code> で動き、最新のリリースは Java 25 を使います。</p>
+        <h3>ワールドはどこに保存されますか?</h3>
+        <p>コンテナ内の <code>/data</code> に保存されます。上の例では、ホストの <code>./data</code>、<code>./survival</code>、<code>./creative</code> フォルダーです。フォルダーをコピーしてバックアップする前に、サーバーを停止してください。</p>
+        <h3>家の外の友だちはどう接続しますか?</h3>
+        <p>ルーターで TCP ポート 25565 を転送するか、ポート開放が不要な playit.gg のトンネルを使います。非公開にするなら Tailscale などの VPN が適しています。mcctl は playit.gg と Tailscale サイドカー (プレビュー) の両方を設定できます。</p>
+        <h3>統合版 (Bedrock) でも使えますか?</h3>
+        <p>いいえ。このガイドと mcctl は Java 版が対象です。統合版のクライアントには、別の <code>itzg/minecraft-bedrock-server</code> イメージを使ってください。</p>
+      </section>
+      <section id="sources">
+        <h2>参考資料</h2>
+        <ul>
+          <li><a href="https://docker-minecraft-server.readthedocs.io/">itzg/docker-minecraft-server のドキュメント</a></li>
+          <li><a href="https://github.com/itzg/mc-router#readme">mc-router のドキュメント</a></li>
+          <li><a href="https://minecraft-server-manager.readthedocs.io/en/latest/ja/">mcctl のドキュメント</a></li>
+        </ul>
+      </section>
+      <a class="ml-return" href="../../ja/#projects">← すべてのプロジェクト</a>
+    </main>
+  </body>
+</html>

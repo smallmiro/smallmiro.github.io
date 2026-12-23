@@ -20,6 +20,8 @@ MiroLab은 GitHub Pages에서 운영하는 정적 홈페이지다. **기본 표�
 
 Roadmo의 App Store 지원 주소는 `/roadmo/support/`, 개인정보처리방침은 `/roadmo/privacy/`이다. 각 주소 뒤에 `ko/`와 `ja/`를 붙여 번역본을 제공한다. 앱 저장소의 `docs/support.md`와 `docs/privacy-policy.md`를 참고해 세 언어를 함께 갱신한다. 두 페이지는 짧게 작성하며, 공개 문의처에는 개인 이름 없이 `mirolab.dev@gmail.com`만 표시한다.
 
+`docker-minecraft-server/`는 "docker minecraft server" 검색에 답하는 세 언어 가이드다. Compose 예시는 세 언어에서 같게 유지하고, itzg 이미지와 mcctl 문서에 맞춰 고칠 때 본문의 `<time>` 날짜와 루트 `llms.txt`를 함께 갱신한다.
+
 헤더·주 메뉴·푸터는 `templates/site-header.html`, `templates/site-footer.html`과 `scripts/site_layout.py`에서 관리한다. `assets/layout.css`는 공통 스타일, `assets/layout.js`는 메뉴의 키보드 및 닫기 동작을 담당한다. 새 페이지는 언어별 본문을 추가하고 빌더의 `LOCAL_SECTIONS`에 등록해 레이아웃·언어 링크·사이트맵을 함께 생성한다. HTML과 CSS는 공백 두 칸, Python은 네 칸으로 들여쓴다.
 
 mcctl 콘텐츠는 원본 저장소의 `website/`에서 수정한다. `_sources/minecraft-server-manager`는 Git 서브모듈이다. `scripts/build_site.py`가 원본 빌더를 사용해 세 언어의 정적 HTML을 `_site/mcctl/`에 생성한다. [mcctl 원본](https://github.com/smallmiro/minecraft-server-manager/tree/main/website)

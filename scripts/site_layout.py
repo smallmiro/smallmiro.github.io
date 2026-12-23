@@ -19,6 +19,10 @@ HOME_PATHS = {"en": "", "ko": "ko/", "ja": "ja/"}
 ROADMO_SECTIONS = ("roadmo/", "roadmo/support/", "roadmo/privacy/")
 DISCUSSION_SECTION = "codex-discussion-mcp/"
 TESLA_SECTION = "tesla-ble-kmp/"
+DOCKER_SECTION = "docker-minecraft-server/"
+DOCKER_GUIDE = {"en": "Docker Minecraft server guide", "ko": "Docker 마인크래프트 서버 가이드",
+                "ja": "Docker Minecraft サーバーガイド"}
+DOCKER_MENU = {"en": ("Compose", "Multiple servers"), "ko": ("Compose", "여러 서버"), "ja": ("Compose", "複数サーバー")}
 TESLA_MENU = {"en": ("Get started", "API reference"), "ko": ("시작하기", "API 레퍼런스"),
               "ja": ("はじめに", "API リファレンス")}
 DISCUSSION_MENU = {"en": ("Setup", "Usage"), "ko": ("설치", "사용법"), "ja": ("セットアップ", "使い方")}
@@ -96,6 +100,13 @@ def navigation(section, lang, root, language_root, logo_src):
         project_nav = (f'<div class="ml-project-nav ble-nav"><div class="wrap">'
                        f'<a class="brand" href="{url(TESLA_SECTION + HOME_PATHS[lang])}">Tesla BLE KMP</a>'
                        f'<nav class="nav" aria-label="Tesla BLE KMP">{"".join(links)}</nav></div></div>')
+    elif section == DOCKER_SECTION:
+        compose, multiple = DOCKER_MENU[lang]
+        project_nav = (f'<div class="ml-project-nav dk-nav"><div class="wrap">'
+                       f'<a class="brand" href="{url("mcctl/" + HOME_PATHS[lang])}">mcctl</a>'
+                       f'<nav class="nav" aria-label="{DOCKER_GUIDE[lang]}">'
+                       f'<a href="#compose">{compose}</a><a href="#multiple-servers">{multiple}</a>'
+                       f'<a href="#faq">FAQ</a></nav></div></div>')
     elif section == DISCUSSION_SECTION:
         setup, usage = DISCUSSION_MENU[lang]
         project_nav = (f'<div class="ml-project-nav cd-nav"><div class="wrap">'
@@ -121,6 +132,7 @@ def navigation(section, lang, root, language_root, logo_src):
     footer = FOOTER.substitute(
         home=home, site_label=site_label, site_links=home_link,
         projects_label=projects_label, project_links=projects, resources_label=resources_label,
+        docker_guide=url(DOCKER_SECTION + HOME_PATHS[lang]), docker_label=DOCKER_GUIDE[lang],
         sitemap=url("sitemap.xml"), sitemap_label=sitemap_label,
         sponsor_title=escape(SPONSOR_TITLES[lang]),
         project_credits="<!-- mcctl-credits -->" if section == "mcctl/" else "",

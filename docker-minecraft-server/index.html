@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Run a Minecraft Java server in Docker with a short Compose file. Then put several servers behind one port and manage them from a CLI or web console.">
+    <title>Docker Minecraft Server: Compose Setup and Multi-Server Guide | MiroLab</title>
+    <link rel="icon" sizes="16x16 32x32 48x48" href="../favicon.ico">
+    <link rel="stylesheet" href="../assets/site.css?v=open-path-3">
+    <link rel="stylesheet" href="../assets/docker-minecraft-server.css">
+  </head>
+  <body>
+    <main class="ml-content dk-page">
+      <h1>Docker Minecraft server guide</h1>
+      <p class="dk-lead">To run a Minecraft server in Docker, start the <code>itzg/minecraft-server</code> image with <code>EULA=TRUE</code>, publish port 25565 and mount a folder at <code>/data</code>. Docker Compose keeps those settings in one file.</p>
+      <p>For several servers, put <code>itzg/mc-router</code> in front so they share one port. mcctl, MiroLab’s open-source manager, sets up both images for you and adds a CLI and a web console.</p>
+      <p class="dk-date">Updated <time datetime="2026-12-23">2026-12-23</time></p>
+      <section id="compose">
+        <h2>Run one server with Docker Compose</h2>
+        <p>You need Docker Engine or Docker Desktop with Compose. Save this file as <code>compose.yaml</code> in an empty folder. Setting <code>EULA</code> to <code>TRUE</code> means you accept the <a href="https://www.minecraft.net/en-us/eula">Minecraft EULA</a>.</p>
+        <pre tabindex="0"><code>services:
+  mc:
+    image: itzg/minecraft-server
+    ports:
+      - "25565:25565"
+    environment:
+      EULA: "TRUE"
+      TYPE: PAPER
+      MEMORY: 4G
+    volumes:
+      - ./data:/data
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+    stop_grace_period: 90s</code></pre>
+        <p>Run <code>docker compose up -d</code>, then follow the log until it prints <code>Done</code>. Players on your network connect to the host’s IP address on port 25565. The world, settings and plugins stay in <code>./data</code>, so removing the container does not delete them.</p>
+        <h3>Everyday commands</h3>
+        <div class="dk-table" tabindex="0"><table>
+          <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>docker compose up -d</code></th><td>Create and start the server, or apply a changed file</td></tr>
+            <tr><th scope="row"><code>docker compose logs -f mc</code></th><td>Follow the server log</td></tr>
+            <tr><th scope="row"><code>docker compose exec mc rcon-cli</code></th><td>Open the server console (RCON)</td></tr>
+            <tr><th scope="row"><code>docker compose stop</code></th><td>Stop the server and let it save the world</td></tr>
+            <tr><th scope="row"><code>docker compose pull &amp;&amp; docker compose up -d</code></th><td>Update the image. Back up <code>./data</code> first</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+      <section id="multiple-servers">
+        <h2>Run multiple servers on one port</h2>
+        <p>mc-router reads the hostname each player typed and forwards the connection to the matching container. Replace <code>192.168.1.100</code> with your Docker host’s IP address. nip.io names resolve to the IP address inside them, so you don’t need your own DNS.</p>
+        <pre tabindex="0"><code>services:
+  router:
+    image: itzg/mc-router
+    ports:
+      - "25565:25565"
+    environment:
+      IN_DOCKER: "true"
+      AUTO_SCALE_UP: "true"
+      AUTO_SCALE_DOWN: "true"
+      AUTO_SCALE_DOWN_AFTER: 10m
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    group_add:
+      - "${DOCKER_GID:-0}"
+
+  survival:
+    image: itzg/minecraft-server
+    environment:
+      EULA: "TRUE"
+      TYPE: PAPER
+      MEMORY: 4G
+    volumes:
+      - ./survival:/data
+    stop_grace_period: 90s
+    labels:
+      mc-router.host: survival.192.168.1.100.nip.io
+
+  creative:
+    image: itzg/minecraft-server
+    environment:
+      EULA: "TRUE"
+      MEMORY: 2G
+    volumes:
+      - ./creative:/data
+    stop_grace_period: 90s
+    labels:
+      mc-router.host: creative.192.168.1.100.nip.io</code></pre>
+        <p>Each server starts when a player joins and stops after 10 minutes without players. Players must use the hostname, because a bare IP address doesn’t tell the router which server to pick.</p>
+        <p>mc-router runs as a non-root user. If its log shows <code>permission denied</code> for the Docker socket on Linux, set the socket’s group ID and start again:</p>
+        <pre tabindex="0"><code>export DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)
+docker compose up -d</code></pre>
+        <p>Access to the Docker socket gives the router broad control over Docker on that host. Run this setup only on a machine you manage.</p>
+      </section>
+      <section id="mcctl">
+        <h2>Manage Docker Minecraft servers with mcctl</h2>
+        <p>Editing Compose files by hand gets slow once you add mods, backups and more servers. <a href="../mcctl/">mcctl</a> is a free, open-source (Apache-2.0) manager for self-hosted Minecraft Java servers, built on Docker Compose. It uses the same two itzg images. On Linux or macOS with Node.js 18+, Docker Engine 24+ and Compose 2.20+:</p>
+        <pre tabindex="0"><code>npm install -g @minecraft-docker/mcctl
+mcctl init
+mcctl router start
+mcctl create survival -t PAPER
+mcctl status</code></pre>
+        <p><code>mcctl status</code> prints the address to give your players. Windows 11 has a WSL 2 preview installer.</p>
+        <div class="dk-table" tabindex="0"><table>
+          <thead><tr><th scope="col">Task</th><th scope="col">Compose by hand</th><th scope="col">With mcctl</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Add a server</th><td>Add a service, volume and hostname label</td><td><code>mcctl create</code> or the web console</td></tr>
+            <tr><th scope="row">Share port 25565</th><td>Configure mc-router yourself</td><td>Set up for you</td></tr>
+            <tr><th scope="row">Start on join, stop when idle</th><td>Set the auto-scale options</td><td>On by default, after 10 minutes</td></tr>
+            <tr><th scope="row">Mods and modpacks</th><td>Set environment variables</td><td>Search and install from Modrinth, CurseForge and Spiget</td></tr>
+            <tr><th scope="row">World backups</th><td>Bring your own script or container</td><td>Private GitHub repository, with schedules</td></tr>
+            <tr><th scope="row">Remote friends</th><td>Port forwarding, VPN or tunnel</td><td>playit.gg, or built-in Tailscale support (preview)</td></tr>
+            <tr><th scope="row">More than one machine</th><td>Write your own manifests</td><td>k3s or MicroK8s, and Kubernetes for large deployments (3.6.0+)</td></tr>
+          </tbody>
+        </table></div>
+        <p>Compose by hand is a good fit for a single server you rarely change. The mcctl Kubernetes runtime is field-tested on k3s and MicroK8s.</p>
+        <div class="ml-actions"><a class="ml-primary" href="../mcctl/">Explore mcctl <span aria-hidden="true">→</span></a><a href="https://minecraft-server-manager.readthedocs.io/en/latest/getting-started/installation/">Installation guide <span aria-hidden="true">↗</span></a><a href="https://minecraft-server-manager.readthedocs.io/en/latest/usage/kubernetes/">Kubernetes guide <span aria-hidden="true">↗</span></a></div>
+      </section>
+      <section id="faq">
+        <h2>Docker Minecraft server FAQ</h2>
+        <h3>Which Docker image should I use for a Minecraft server?</h3>
+        <p><code>itzg/minecraft-server</code> is the widely used community image for Java Edition. It downloads the server you choose with <code>TYPE</code>, including Paper, Fabric, Forge and NeoForge. It is not an official Mojang image.</p>
+        <h3>How much memory does a Docker Minecraft server need?</h3>
+        <p>The image gives Java a 1 GB heap unless you set <code>MEMORY</code>. The examples here use 4 GB for Paper, which is also mcctl’s default. Modpacks need more: mcctl starts them at 6 GB. Leave extra memory for Java itself and the host.</p>
+        <h3>How do I choose a Minecraft and Java version?</h3>
+        <p>Set <code>VERSION</code>, for example <code>VERSION: "1.21.11"</code>, to stop an update from moving your world to a newer release. Pick the image tag for the Java version that release needs. Minecraft 1.21 runs on <code>itzg/minecraft-server:java21</code>, and the newest releases use Java 25.</p>
+        <h3>Where is the world saved?</h3>
+        <p>In <code>/data</code> inside the container. With the examples above, that is the <code>./data</code>, <code>./survival</code> or <code>./creative</code> folder on your host. Stop the server before you copy the folder as a backup.</p>
+        <h3>How can friends join from outside my network?</h3>
+        <p>Forward TCP port 25565 on your router, or avoid port forwarding with a playit.gg tunnel. For private access, use a VPN such as Tailscale. mcctl can set up both playit.gg and a Tailscale sidecar (preview).</p>
+        <h3>Does this work with Bedrock Edition?</h3>
+        <p>No. This guide and mcctl cover Java Edition. For Bedrock clients, use the separate <code>itzg/minecraft-bedrock-server</code> image.</p>
+      </section>
+      <section id="sources">
+        <h2>Sources</h2>
+        <ul>
+          <li><a href="https://docker-minecraft-server.readthedocs.io/">itzg/docker-minecraft-server documentation</a></li>
+          <li><a href="https://github.com/itzg/mc-router#readme">mc-router documentation</a></li>
+          <li><a href="https://minecraft-server-manager.readthedocs.io/en/latest/">mcctl documentation</a></li>
+        </ul>
+      </section>
+      <a class="ml-return" href="../#projects">← All projects</a>
+    </main>
+  </body>
+</html>
